@@ -13,10 +13,11 @@ function tmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-function runHook(home, cwd) {
+function runHook(home, cwd, processCwd) {
   const result = spawnSync(process.execPath, [SCRIPT], {
     input: JSON.stringify(cwd ? { cwd } : {}),
     encoding: 'utf8',
+    cwd: processCwd,
     env: { ...process.env, HOME: home, USERPROFILE: home },
   });
   return { code: result.status, stdout: result.stdout };
@@ -79,9 +80,11 @@ test('a pending retro of another folder, or of a ledger with no folder, is not r
 
 test('without a cwd on stdin the process folder is used', () => {
   const home = tmpDir('home-');
-  seed(home, 'a-feature', 'state.json', { phase: 'ready', retro: 'pending', workdir: tmpDir('work-') });
+  const work = tmpDir('work-');
+  seed(home, 'a-feature', 'state.json', { phase: 'ready', retro: 'pending', workdir: work });
 
-  assert.equal(runHook(home).stdout, '');
+  assert.match(context(runHook(home, undefined, work).stdout), /pending retro: a-feature/);
+  assert.equal(runHook(home, undefined, tmpDir('elsewhere-')).stdout, '');
 });
 
 test('pending deliverables are listed per feature and handed to the deliverable-sync agent', () => {

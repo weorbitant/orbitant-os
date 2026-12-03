@@ -19,8 +19,16 @@ function sessionCwd() {
   return process.cwd();
 }
 
+function realPath(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch (e) {
+    return path.resolve(p);
+  }
+}
+
 function isInside(folder, cwd) {
-  const rel = path.relative(path.resolve(folder), path.resolve(cwd));
+  const rel = path.relative(realPath(folder), realPath(cwd));
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
