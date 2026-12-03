@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PostToolUse hook. Cross-platform (Node, no external deps). When a discovery deliverable is
 // written or edited at <workdir>/discovery/<slug>/<file>, it reads the content and runs the
-// core's checks (lib/deliverable-checks.cjs). A failing check goes back to Claude as feedback
+// core's checks (../lib/deliverable-checks.cjs). A failing check goes back to Claude as feedback
 // and nothing is recorded. A passing deliverable is handed to the sync layer
 // (lib/sync-state.cjs), which marks it pending, and Claude is asked to dispatch the
 // deliverable-sync agent. Store-blind: it never reads store.json and never names a store.
@@ -10,10 +10,12 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { checkDeliverable } = require('./lib/deliverable-checks.cjs');
+const { checkDeliverable } = require('../lib/deliverable-checks.cjs');
 const { markPending } = require('./lib/sync-state.cjs');
 
 const RETRO_FILE = /^RETRO-\d{4}-\d{2}-\d{2}\.md$/;
+const SYNC_SKILL_DIR = path.join(__dirname, '..', 'skills', 'sync-deliverable');
+const CONTRACT = path.join(SYNC_SKILL_DIR, 'references', 'deliverables.md');
 
 function deliverableType(fileName) {
   if (fileName === 'PROBLEM_BRIEF.md') return 'brief';
@@ -56,14 +58,14 @@ try {
       reason:
         `${fileName} is not valid yet: ` +
         failures.map((f) => `${f.id}: ${f.reason}`).join('; ') +
-        '. Rewrite it to fix this; its card in references/deliverables.md has the full contract.',
+        `. Rewrite it to fix this; its card in \`${CONTRACT}\` has the full contract.`,
     });
     process.exit(0);
   }
 
   markPending({ home: os.homedir(), slug, workdir, type, filePath: norm });
 
-  const syncSkill = path.join(__dirname, '..', 'skills', 'sync-deliverable', 'SKILL.md');
+  const syncSkill = path.join(SYNC_SKILL_DIR, 'SKILL.md');
   emit({
     hookSpecificOutput: {
       hookEventName: 'PostToolUse',

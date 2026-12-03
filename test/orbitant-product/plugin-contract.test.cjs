@@ -10,6 +10,7 @@ const readJson = (rel) => JSON.parse(read(rel));
 const unwrapped = (text) => text.replace(/\s+/g, ' ');
 
 const STORES_DIR = 'skills/sync-deliverable/references/stores';
+const CONTRACT = 'skills/sync-deliverable/references/deliverables.md';
 const STORE_CONTRACT = ['Detect', 'Login message', 'Resolve the destination', 'Accept', 'Find and upsert', 'Failure messages'];
 const CARD_FIELDS = ['Produced by', 'Required content', 'Invalid on sight', 'Valid when', 'Record'];
 const CARDS = ['Brief', 'Stress test', 'Retro', 'Scorecard'];
@@ -78,7 +79,7 @@ test('the plugin bundles no MCP server', () => {
 });
 
 test('the core checks reach nothing outward', () => {
-  const checks = read('hooks/lib/deliverable-checks.cjs');
+  const checks = read('lib/deliverable-checks.cjs');
   assert.doesNotMatch(checks, /require\(/);
   for (const outward of ['sync.json', 'store.json', 'sync-state', 'readFile', 'writeFile']) {
     assert.ok(!checks.includes(outward), `deliverable-checks.cjs mentions ${outward}`);
@@ -95,8 +96,8 @@ test('only the PostToolUse entry point composes the core checks and the sync sta
 });
 
 test('the check ids in the contract and in the code are the same', () => {
-  const { CHECKS } = require(path.join(PLUGIN, 'hooks', 'lib', 'deliverable-checks.cjs'));
-  const contract = read('references/deliverables.md');
+  const { CHECKS } = require(path.join(PLUGIN, 'lib', 'deliverable-checks.cjs'));
+  const contract = read(CONTRACT);
   const index = section(contract, '## Check index');
   const indexIds = [...index.matchAll(/^\| `([a-z-]+)` \|/gm)].map((m) => m[1]).sort();
   assert.deepEqual(indexIds, Object.keys(CHECKS).sort());
@@ -107,7 +108,7 @@ test('the check ids in the contract and in the code are the same', () => {
 });
 
 test('every deliverable has a card with the five fields', () => {
-  const contract = read('references/deliverables.md');
+  const contract = read(CONTRACT);
   for (const card of CARDS) {
     const body = section(contract, `## ${card}`);
     for (const field of CARD_FIELDS) assert.ok(body.includes(`**${field}**`), `${card}: ${field}`);
@@ -115,7 +116,7 @@ test('every deliverable has a card with the five fields', () => {
 });
 
 test('the contract never says how or where a deliverable is stored', () => {
-  const contract = read('references/deliverables.md');
+  const contract = read(CONTRACT);
   assert.doesNotMatch(contract, /\b(page|database|data source|MCP)\b/i);
 });
 
@@ -157,7 +158,7 @@ test('every skill in plugin.json exists and has the prefixed name', () => {
 });
 
 test('the rewritten files use no plugin-only paths', () => {
-  const rewritten = ['references/deliverables.md', 'skills/sync-deliverable/SKILL.md', 'agents/deliverable-sync.md', ...stores().map((s) => `${STORES_DIR}/${s}.md`)];
+  const rewritten = [CONTRACT, 'skills/sync-deliverable/SKILL.md', 'agents/deliverable-sync.md', ...stores().map((s) => `${STORES_DIR}/${s}.md`)];
   for (const file of rewritten) assert.doesNotMatch(read(file), /@plugins\//, file);
 });
 
@@ -167,7 +168,7 @@ test('discover runs the persistence preflight before interrogating, and checks e
   const interrogate = discover.indexOf('1. **Interrogate.**');
   assert.ok(preflight > -1 && preflight < interrogate, 'step 0 comes before step 1');
   const persistence = section(discover, '## Persistence');
-  assert.match(persistence, /references\/deliverables\.md/);
+  assert.match(persistence, /skills\/sync-deliverable\/references\/deliverables\.md/);
   assert.match(persistence, /deliverable-sync/);
   assert.match(persistence, /same slug/);
 });

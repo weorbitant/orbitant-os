@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { PLUGIN, VALID } = require('./fixtures.cjs');
 
-const { CHECKS, checkDeliverable } = require(path.join(PLUGIN, 'hooks', 'lib', 'deliverable-checks.cjs'));
+const { CHECKS, checkDeliverable } = require(path.join(PLUGIN, 'lib', 'deliverable-checks.cjs'));
 
 const ids = (type, content) => checkDeliverable(type, content).map((f) => f.id);
 

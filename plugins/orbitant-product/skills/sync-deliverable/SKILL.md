@@ -24,7 +24,7 @@ IDs, tool names, JSON or error dumps.
 
 ## What this skill reads and owns
 
-- **The deliverable contract:** `../../references/deliverables.md`, from this skill's folder. It
+- **The deliverable contract:** `references/deliverables.md`, in this skill's folder. It
   holds each deliverable's card, the record and the status rule. This skill applies it and never
   restates it. The cards point at two templates, also relative to this skill's folder: the brief
   template in `../problem-interrogator/SKILL.md` (*Deliverable: Problem brief*) and the report

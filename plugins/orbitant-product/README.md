@@ -44,7 +44,7 @@ writes `discovery/<slug>/SCORECARD.md`. It records; it never blocks.
 ## Where the result is kept
 
 What a discovery produces, when each deliverable is valid and what is kept of it is one contract,
-`references/deliverables.md`. Where it is kept is up to you:
+`skills/sync-deliverable/references/deliverables.md`. Where it is kept is up to you:
 
 - **Once per folder**, the discover command asks where to keep the discovery, and remembers the
   answer in `discovery/store.json`. Commit that file with the deliverables.

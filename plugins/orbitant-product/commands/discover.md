@@ -170,7 +170,7 @@ frontmatter goes above it.
 ## Persistence
 
 What each deliverable must contain, when it is valid and what is kept of it is the contract
-in `references/deliverables.md`. The files in `discovery/<slug>/` are the run's working copy;
+in `skills/sync-deliverable/references/deliverables.md`. The files in `discovery/<slug>/` are the run's working copy;
 each Valid deliverable is also kept as one record in the store the folder picked, by the
 `orbitant-sync-deliverable` skill. Every sync rebuilds the record from the working copy.
 

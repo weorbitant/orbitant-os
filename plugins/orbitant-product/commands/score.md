@@ -82,7 +82,8 @@ threshold: <copied from the THRESHOLD line of the tail>
   tail. Do **not** hardcode, compute, or second-guess any of them; the command carries no rubric
   knowledge, it only records what the judge reported.
 
-Before writing, check the scorecard against its card in `references/deliverables.md`
+Before writing, check the scorecard against its card in
+`skills/sync-deliverable/references/deliverables.md`
 (`frontmatter-generated-at`, `scorecard-score`). If the tail has no `SCORE` line, say so to the PM
 in one line instead of writing a scorecard without one. A scorecard is not kept in any store.
 

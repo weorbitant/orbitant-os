@@ -53,8 +53,9 @@ orbitant-os/
 │       ├── agents/                 <- brief-stress-test, brief-scorecard, deliverable-sync
 │       ├── commands/
 │       ├── hooks/                  <- the only plugin with hooks; tests live in test/orbitant-product/
-│       ├── references/             <- methodology + deliverables.md (the core contract)
-│       └── skills/                 <- sync-deliverable/references/stores/ holds one file per store
+│       ├── lib/                    <- deliverable-checks.cjs, the core checks (pure, runtime-neutral)
+│       ├── references/             <- methodology
+│       └── skills/                 <- sync-deliverable/references/ holds deliverables.md (the core contract) and stores/, one file per store
 ├── website/                        <- Astro + Starlight documentation site
 │   ├── astro.config.mjs
 │   ├── public/
