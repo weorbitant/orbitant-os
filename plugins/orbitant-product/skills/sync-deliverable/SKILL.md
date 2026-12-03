@@ -36,9 +36,11 @@ IDs, tool names, JSON or error dumps.
   *Resolve the destination* writes the file.
 - **The sync state**, `<home>/.discovery/<slug>/sync.json` (`~/.discovery/…` on macOS/Linux,
   `%USERPROFILE%\.discovery\…` on Windows), owned by this layer alone. Shape:
-  `{ "feature", "workdir", "artifacts": { "brief"|"stress_test"|"retro": { "path", "status", "ref", "synced_at" } } }`,
-  with `status` either `pending` or `synced`. Read-modify-write: keep every other field and item.
-  Never touch `state.json` from here, except to read `verdict`.
+  `{ "feature", "workdir", "artifacts": { <item>: { "path", "status", "ref", "store", "synced_at" } } }`.
+  An **item** is `brief`, `stress_test`, or `retro:<YYYY-MM-DD>` for the retro of that date, so
+  retros accumulate instead of replacing each other. `status` is `pending`, `synced`, or `missing`
+  when the file is gone; writing the file again makes it `pending`. Read-modify-write: keep every
+  other field and item. Never touch `state.json` from here, except to read `verdict`.
 
 ## The store contract
 
@@ -82,25 +84,26 @@ persistence.
 
 ## Mode: sync
 
-Input: `<slug>` and `<type>` (`brief` | `stress_test` | `retro`), as given by the hook, by
-SessionStart, or by whoever just wrote the deliverable. One sync at a time per slug: a stress
-test also changes its brief's record.
+Input: `<slug>` and `<item>` (`brief` | `stress_test` | `retro:<YYYY-MM-DD>`), as given by the
+hook, by SessionStart, or by whoever just wrote the deliverable. The record's `type` is the item
+without its date. One sync at a time per slug: a stress test also changes its brief's record.
 
 When this mode runs as the `deliverable-sync` agent, it never asks the PM anything: wherever a
 step below says to give the PM a line or to run preflight, return that instead and stop.
 
-The file of each type, in `discovery/<slug>/`: `brief` → `PROBLEM_BRIEF.md`, `stress_test` →
-`STRESS_TEST.md`, `retro` → `RETRO-<YYYY-MM-DD>.md` (the latest date when there are several).
+The file of each item, in `discovery/<slug>/`: `brief` → `PROBLEM_BRIEF.md`, `stress_test` →
+`STRESS_TEST.md`, `retro:<YYYY-MM-DD>` → `RETRO-<YYYY-MM-DD>.md`.
 
-1. **Load.** Read `sync.json` and take `artifacts.<type>.path`. With no such item — a runtime
+1. **Load.** Read `sync.json` and take `artifacts.<item>.path`. With no such item — a runtime
    without hooks writes none — find the file in `discovery/<slug>/` of the current folder and add
    the item as `pending` with an empty `ref`. The deliverable's `<workdir>` is the parent of its
    `discovery/` folder. It is **not** necessarily the current folder: a SessionStart retry can
    run while the PM works elsewhere. If the file no longer exists at the recorded path, look for
    `discovery/<slug>/<file>` in the current folder.
-   - **Found** → use that path and update `artifacts.<type>.path` to it.
+   - **Found** → use that path and update `artifacts.<item>.path` to it.
    - **Not found** → say in one line that the deliverable was moved or deleted, so it can't be
-     kept until it's back; leave it `pending` and keep its `ref`; stop.
+     kept until it's back; set its `status` to `missing` and keep its `ref`; stop. SessionStart
+     no longer lists it, and writing the file again makes it `pending`.
 2. **Validate.** Apply the deliverable's card from the contract: first every *Invalid on sight*
    check by its id, then every *Valid when* check. If any fails, do not keep it: leave it
    `pending`, report the check id and what is missing so the deliverable is rewritten, and stop.
@@ -116,7 +119,7 @@ The file of each type, in `discovery/<slug>/`: `brief` → `PROBLEM_BRIEF.md`, `
    `brief`, use the brief's `ref` from `sync.json` when known.
 6. **Accept.** Run the store's *Accept*. Rejected → leave `pending`, say the store's reason in
    one line, stop.
-7. **Find and upsert.** Run the store's *Find and upsert*, with `artifacts.<type>.ref` as the
+7. **Find and upsert.** Run the store's *Find and upsert*, with `artifacts.<item>.ref` as the
    known reference when set. It returns the record's reference.
 8. **Status side effect** (stress test only). Take the verdict from the stress test's own last
    line, not from the ledger, which may not be written yet. Apply the contract's status rule to
@@ -145,7 +148,7 @@ record and rewrites it.
 ## Who runs the sync
 
 - **With sub-agents**, the conversation dispatches the `deliverable-sync` agent with the slug, the
-  type and this file's absolute path, and waits for it before dispatching another sync for the
+  item and this file's absolute path, and waits for it before dispatching another sync for the
   same slug. The agent runs *Mode: sync* and never asks the PM: when a step needs the PM (a
   login, or no destination yet), it returns that, and the conversation gives the store's line or
   runs preflight.

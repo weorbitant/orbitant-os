@@ -42,8 +42,10 @@ Store **absolute paths** in the ledger so they resolve from anywhere:
 }
 ```
 
-At start, if a ledger already exists for this feature, **read it and resume** from its
-`phase` — do not restart completed phases.
+At start, if a ledger already exists for this feature **and its `workdir` is this working
+folder**, **read it and resume** from its `phase` — do not restart completed phases. If the
+ledger's `workdir` is a different folder, it belongs to another project: leave it untouched
+and pick a different `<slug>`.
 
 ## Deliverable frontmatter
 

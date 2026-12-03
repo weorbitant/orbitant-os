@@ -64,13 +64,13 @@ test('a valid brief is marked pending and the deliverable-sync agent is asked fo
   assert.equal(out.hookSpecificOutput.hookEventName, 'PostToolUse');
   const context = out.hookSpecificOutput.additionalContext;
   assert.match(context, /deliverable-sync agent/);
-  assert.match(context, /slug `exportar-facturas`, type `brief`/);
+  assert.match(context, /slug `exportar-facturas`, item `brief`/);
   assert.ok(context.includes(path.join(PLUGIN, 'skills', 'sync-deliverable', 'SKILL.md')), 'names the sync skill path');
   assert.match(context, /orbitant-sync-deliverable/);
   const state = readSync(home, 'exportar-facturas');
   assert.equal(state.feature, 'exportar-facturas');
   assert.equal(state.workdir, work);
-  assert.deepEqual(state.artifacts.brief, { path: file, status: 'pending', ref: '', synced_at: '' });
+  assert.deepEqual(state.artifacts.brief, { path: file, status: 'pending', ref: '', store: '', synced_at: '' });
 });
 
 test('an invalid deliverable is blocked with its check id and leaves sync.json untouched', () => {
@@ -117,8 +117,8 @@ test('stress test and retro files map to their types', () => {
   const state = readSync(home, 'alta-empleados');
   assert.equal(state.artifacts.stress_test.status, 'pending');
   assert.equal(state.artifacts.stress_test.path, path.join(dir, 'STRESS_TEST.md'));
-  assert.equal(state.artifacts.retro.status, 'pending');
-  assert.equal(state.artifacts.retro.path, path.join(dir, 'RETRO-2026-10-13.md'));
+  assert.equal(state.artifacts['retro:2026-10-13'].status, 'pending');
+  assert.equal(state.artifacts['retro:2026-10-13'].path, path.join(dir, 'RETRO-2026-10-13.md'));
 });
 
 test('an Edit of a deliverable is checked on the whole file, as a Write is', () => {
@@ -128,7 +128,7 @@ test('an Edit of a deliverable is checked on the whole file, as a Write is', () 
 
   const { stdout } = runHook(writeOf(file, 'Edit'), home);
 
-  assert.match(stdout, /type `brief`/);
+  assert.match(stdout, /item `brief`/);
   assert.equal(readSync(home, 'x').artifacts.brief.status, 'pending');
 });
 
@@ -169,7 +169,7 @@ test('writing one deliverable keeps the state of the others', () => {
   const home = tmpDir('home-');
   const work = tmpDir('work-');
   const dir = path.join(work, 'discovery', 'x');
-  const brief = { path: path.join(dir, 'PROBLEM_BRIEF.md'), status: 'synced', ref: 'ref-brief', synced_at: '2026-10-12' };
+  const brief = { path: path.join(dir, 'PROBLEM_BRIEF.md'), status: 'synced', ref: 'ref-brief', store: 'notion', synced_at: '2026-10-12' };
   seedSync(home, 'x', { feature: 'x', workdir: work, artifacts: { brief } });
 
   runHook(writeOf(deliverable(path.join(dir, 'STRESS_TEST.md'))), home);
@@ -185,32 +185,51 @@ test('rewriting a synced brief flips it to pending and keeps its record ref', ()
   const file = deliverable(path.join(work, 'discovery', 'x', 'PROBLEM_BRIEF.md'));
   seedSync(home, 'x', {
     feature: 'x', workdir: work,
-    artifacts: { brief: { path: file, status: 'synced', ref: 'ref-brief', synced_at: '2026-10-12' } },
+    artifacts: { brief: { path: file, status: 'synced', ref: 'ref-brief', store: 'notion', synced_at: '2026-10-12' } },
   });
 
   runHook(writeOf(file), home);
 
   assert.deepEqual(readSync(home, 'x').artifacts.brief, {
-    path: file, status: 'pending', ref: 'ref-brief', synced_at: '2026-10-12',
+    path: file, status: 'pending', ref: 'ref-brief', store: 'notion', synced_at: '2026-10-12',
   });
 });
 
-test('a new retro date resets ref; rewriting the same retro keeps it', () => {
+test('each retro date is its own item: a new retro never replaces a pending older one', () => {
   const home = tmpDir('home-');
   const work = tmpDir('work-');
   const dir = path.join(work, 'discovery', 'x');
   const oldRetro = deliverable(path.join(dir, 'RETRO-2026-10-01.md'));
   seedSync(home, 'x', {
     feature: 'x', workdir: work,
-    artifacts: { retro: { path: oldRetro, status: 'synced', ref: 'ref-retro-1', synced_at: '2026-10-01' } },
+    artifacts: { 'retro:2026-10-01': { path: oldRetro, status: 'synced', ref: 'ref-retro-1', store: 'notion', synced_at: '2026-10-01' } },
   });
 
   runHook(writeOf(oldRetro), home);
-  assert.equal(readSync(home, 'x').artifacts.retro.ref, 'ref-retro-1');
+  assert.equal(readSync(home, 'x').artifacts['retro:2026-10-01'].ref, 'ref-retro-1');
+  assert.equal(readSync(home, 'x').artifacts['retro:2026-10-01'].status, 'pending');
 
   const newRetro = deliverable(path.join(dir, 'RETRO-2026-10-13.md'));
   runHook(writeOf(newRetro), home);
-  assert.deepEqual(readSync(home, 'x').artifacts.retro, { path: newRetro, status: 'pending', ref: '', synced_at: '' });
+  const artifacts = readSync(home, 'x').artifacts;
+  assert.deepEqual(artifacts['retro:2026-10-13'], { path: newRetro, status: 'pending', ref: '', store: '', synced_at: '' });
+  assert.equal(artifacts['retro:2026-10-01'].status, 'pending');
+  assert.equal(artifacts['retro:2026-10-01'].ref, 'ref-retro-1');
+});
+
+test('writing a deliverable recorded as missing re-arms it', () => {
+  const home = tmpDir('home-');
+  const work = tmpDir('work-');
+  const file = deliverable(path.join(work, 'discovery', 'x', 'PROBLEM_BRIEF.md'));
+  seedSync(home, 'x', {
+    feature: 'x', workdir: work,
+    artifacts: { brief: { path: file, status: 'missing', ref: 'ref-brief', store: 'notion', synced_at: '2026-10-12' } },
+  });
+
+  runHook(writeOf(file), home);
+
+  assert.equal(readSync(home, 'x').artifacts.brief.status, 'pending');
+  assert.equal(readSync(home, 'x').artifacts.brief.ref, 'ref-brief');
 });
 
 test('a corrupt sync.json is rebuilt and the deliverable still marked pending', () => {
@@ -222,7 +241,7 @@ test('a corrupt sync.json is rebuilt and the deliverable still marked pending', 
 
   const { stdout } = runHook(writeOf(file), home);
 
-  assert.match(stdout, /type `brief`/);
+  assert.match(stdout, /item `brief`/);
   const state = readSync(home, 'x');
   assert.equal(state.feature, 'x');
   assert.equal(state.artifacts.brief.status, 'pending');
@@ -237,7 +256,7 @@ test('a sync.json without artifacts, or with an artifacts array, is completed', 
 
     runHook(writeOf(file), home);
 
-    assert.deepEqual(readSync(home, 'x').artifacts.brief, { path: file, status: 'pending', ref: '', synced_at: '' });
+    assert.deepEqual(readSync(home, 'x').artifacts.brief, { path: file, status: 'pending', ref: '', store: '', synced_at: '' });
   }
 });
 
@@ -285,5 +304,5 @@ test('the same slug written from another folder does not reuse the other folder\
 
   const state = readSync(home, 'x');
   assert.equal(state.workdir, work);
-  assert.deepEqual(state.artifacts.brief, { path: file, status: 'pending', ref: '', synced_at: '' });
+  assert.deepEqual(state.artifacts.brief, { path: file, status: 'pending', ref: '', store: '', synced_at: '' });
 });

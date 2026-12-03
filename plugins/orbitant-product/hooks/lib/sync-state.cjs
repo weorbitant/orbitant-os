@@ -20,17 +20,18 @@ function artifactsOf(state) {
   return artifacts && typeof artifacts === 'object' && !Array.isArray(artifacts) ? artifacts : {};
 }
 
-function markPending({ home, slug, workdir, type, filePath }) {
+function markPending({ home, slug, workdir, item, filePath }) {
   const file = syncFile(home, slug);
   const previous = readState(file);
   const artifacts = artifactsOf(previous);
-  const prior = artifacts[type] || {};
+  const prior = artifacts[item] || {};
   const sameRecord = prior.path === filePath;
 
-  artifacts[type] = {
+  artifacts[item] = {
     path: filePath,
     status: 'pending',
     ref: sameRecord ? prior.ref || '' : '',
+    store: sameRecord ? prior.store || '' : '',
     synced_at: sameRecord ? prior.synced_at || '' : '',
   };
 
@@ -45,9 +46,11 @@ function pendingDeliverables(home) {
   for (const slug of fs.readdirSync(base)) {
     const file = syncFile(home, slug);
     if (!fs.existsSync(file)) continue;
-    const artifacts = artifactsOf(readState(file));
-    const types = Object.keys(artifacts).filter((t) => artifacts[t] && artifacts[t].status === 'pending');
-    if (types.length) pending.push({ slug, types });
+    const state = readState(file);
+    if (typeof state.workdir === 'string' && state.workdir && !fs.existsSync(state.workdir)) continue;
+    const artifacts = artifactsOf(state);
+    const items = Object.keys(artifacts).filter((key) => artifacts[key] && artifacts[key].status === 'pending');
+    if (items.length) pending.push({ slug, items });
   }
   return pending;
 }

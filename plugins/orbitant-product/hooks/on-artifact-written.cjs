@@ -13,7 +13,7 @@ const path = require('path');
 const { checkDeliverable } = require('../lib/deliverable-checks.cjs');
 const { markPending } = require('./lib/sync-state.cjs');
 
-const RETRO_FILE = /^RETRO-\d{4}-\d{2}-\d{2}\.md$/;
+const RETRO_FILE = /^RETRO-(\d{4}-\d{2}-\d{2})\.md$/;
 const SYNC_SKILL_DIR = path.join(__dirname, '..', 'skills', 'sync-deliverable');
 const CONTRACT = path.join(SYNC_SKILL_DIR, 'references', 'deliverables.md');
 
@@ -22,6 +22,10 @@ function deliverableType(fileName) {
   if (fileName === 'STRESS_TEST.md') return 'stress_test';
   if (RETRO_FILE.test(fileName)) return 'retro';
   return null;
+}
+
+function itemOf(type, fileName) {
+  return type === 'retro' ? `retro:${RETRO_FILE.exec(fileName)[1]}` : type;
 }
 
 function emit(output) {
@@ -63,15 +67,16 @@ try {
     process.exit(0);
   }
 
-  markPending({ home: os.homedir(), slug, workdir, type, filePath: norm });
+  const item = itemOf(type, fileName);
+  markPending({ home: os.homedir(), slug, workdir, item, filePath: norm });
 
   const syncSkill = path.join(SYNC_SKILL_DIR, 'SKILL.md');
   emit({
     hookSpecificOutput: {
       hookEventName: 'PostToolUse',
       additionalContext:
-        `Deliverable \`${type}\` of discovery \`${slug}\` is valid and pending. ` +
-        `Dispatch the deliverable-sync agent for it now with slug \`${slug}\`, type \`${type}\` ` +
+        `Deliverable \`${item}\` of discovery \`${slug}\` is valid and pending. ` +
+        `Dispatch the deliverable-sync agent for it now with slug \`${slug}\`, item \`${item}\` ` +
         `and the sync skill at \`${syncSkill}\`; ` +
         `in a runtime without sub-agents, run the orbitant-sync-deliverable skill instead.`,
     },

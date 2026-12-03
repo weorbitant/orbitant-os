@@ -189,11 +189,11 @@ test('the retro and the score command follow the contract', () => {
   assert.match(read('commands/score.md'), /scorecard-score/);
 });
 
-test('sync mode validates before anything is kept, and a missing deliverable stays pending', () => {
+test('sync mode validates before anything is kept, and a missing deliverable is marked missing', () => {
   const sync = read('skills/sync-deliverable/SKILL.md');
   const mode = section(sync, '## Mode: sync');
   assert.ok(mode.indexOf('**Validate.**') < mode.indexOf('**Find and upsert.**'));
-  assert.match(sync, /leave it `pending` and keep its `ref`/);
+  assert.match(unwrapped(sync), /set its `status` to `missing` and keep its `ref`/);
   assert.match(unwrapped(mode), /from the deliverable's own folder, never the current folder's/);
 });
 

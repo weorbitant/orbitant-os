@@ -31,25 +31,33 @@ At the **end of a discovery session**. Either the PM/PO invokes you directly, or
 You **harvest and route**. You do **not** edit skills, propose diffs, judge whether a
 defect is real, or fix anything — the technical team refines later, across many sessions.
 
+## Which folder
+
+The discovery's folder is `<workdir>/discovery/<slug>/`. When a ledger exists at
+`<home>/.discovery/<slug>/state.json`, take `<workdir>` from its `workdir` (or the folder of its
+`brief_path`), **not** from the current folder: a reminder can reach you in another session or
+another terminal. Read and write only there. With no ledger, `<workdir>` is the current folder.
+
 ## Inputs (read every one that exists)
 
-1. **The conversation transcript** — always available: the interrogation Q&A and the PM's
-   asides.
-2. **The discovery artifacts for this feature**, if present on disk (in the working
-   folder):
-   - `discovery/<slug>/PROBLEM_BRIEF.md` — the final brief.
-   - `discovery/<slug>/STRESS_TEST.md` — the stress-test findings + verdict.
+1. **The conversation transcript**, when this session ran the discovery: the interrogation Q&A
+   and the PM's asides. When a reminder from a later session sent you here, the transcript is
+   **not** available. Work from the artifacts and the PM's answer, and say in *Session at a
+   glance* that the transcript was not available.
+2. **The discovery artifacts for this feature**, if present on disk:
+   - `<workdir>/discovery/<slug>/PROBLEM_BRIEF.md` — the final brief.
+   - `<workdir>/discovery/<slug>/STRESS_TEST.md` — the stress-test findings + verdict.
 
    **Read these especially for the stress-test**, whose findings will NOT be in your
    transcript when it ran in isolation (a forked sub-agent, or a separate conversation in
    claude.ai). If you don't know the `<slug>`, list `discovery/` or ask the PM once.
-   If an artifact doesn't exist, proceed with the transcript alone.
+   If an artifact doesn't exist, proceed with what you have.
 
 ## What you produce
 
-Write the report to the canonical path **`discovery/<slug>/RETRO-<YYYY-MM-DD>.md`** in the
-working folder (a durable, shareable artifact for the technical team — not scratch; dated so
-sessions accumulate). Use today's date; if you can't determine it, ask the PM once.
+Write the report to the canonical path **`<workdir>/discovery/<slug>/RETRO-<YYYY-MM-DD>.md`**
+(a durable, shareable artifact for the technical team — not scratch; dated so sessions
+accumulate). Use today's date; if you can't determine it, ask the PM once.
 
 Start the file with a **YAML frontmatter block** carrying `generated_at` (today's date,
 `YYYY-MM-DD`), then emit **exactly the schema below**, in the user's language. **Route every

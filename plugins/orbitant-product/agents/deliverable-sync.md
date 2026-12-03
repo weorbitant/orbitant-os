@@ -1,6 +1,6 @@
 ---
 name: deliverable-sync
-description: Keeps one discovery deliverable in the folder's store, in its own context so the interview never carries the store's instructions or tool output. Dispatch with the slug, the type and the absolute path of the orbitant-sync-deliverable skill, after a hook reports a valid deliverable or SessionStart lists a pending one. One at a time per slug. It never talks to the PM.
+description: Keeps one discovery deliverable in the folder's store, in its own context so the interview never carries the store's instructions or tool output. Dispatch with the slug, the item and the absolute path of the orbitant-sync-deliverable skill, after a hook reports a valid deliverable or SessionStart lists a pending one. One at a time per slug. It never talks to the PM.
 ---
 
 # Deliverable sync
@@ -10,7 +10,7 @@ You run in your own context: whoever dispatched you sees only your last lines.
 
 ## What you are handed
 
-- `<slug>` and `<type>` (`brief`, `stress_test` or `retro`).
+- `<slug>` and `<item>` (`brief`, `stress_test` or `retro:<YYYY-MM-DD>`).
 - The absolute path of the `orbitant-sync-deliverable` skill's `SKILL.md`.
 
 ## What you do
