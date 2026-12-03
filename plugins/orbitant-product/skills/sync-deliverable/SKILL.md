@@ -1,6 +1,13 @@
 ---
 name: orbitant-sync-deliverable
-description: Use when a hook asks to keep a discovery deliverable (PROBLEM_BRIEF.md, STRESS_TEST.md or RETRO-YYYY-MM-DD.md under the discovery folder of a feature), when SessionStart lists deliverables not yet kept, as the preflight of the discover command, or after writing a deliverable in a runtime without hooks — validates each deliverable against its card and keeps it as one record in the store the PM picked for the folder, even if the PM never mentions saving.
+description: |
+  Validates a discovery deliverable (PROBLEM_BRIEF.md, STRESS_TEST.md or RETRO-YYYY-MM-DD.md
+  under the discovery folder of a feature) against its card, and keeps it as one record in the
+  store the PM picked for the folder.
+  Run it when a hook asks to keep a deliverable, when SessionStart lists deliverables not yet
+  kept, as the preflight of the discover command, when the PM asks to change where the
+  discovery is kept, or after writing a deliverable in a runtime without hooks — even if the PM
+  never mentions saving.
 version: "1.0.0"
 license: MIT
 metadata:
@@ -41,6 +48,25 @@ IDs, tool names, JSON or error dumps.
   retros accumulate instead of replacing each other. `status` is `pending`, `synced`, or `missing`
   when the file is gone; writing the file again makes it `pending`. Read-modify-write: keep every
   other field and item. Never touch `state.json` from here, except to read `verdict`.
+
+An example of each file, for one discovery kept in a store called `<store>`:
+
+```json
+{
+  "feature": "exportar-facturas",
+  "workdir": "/Users/pm/portal-cliente",
+  "artifacts": {
+    "brief": { "path": "/Users/pm/portal-cliente/discovery/exportar-facturas/PROBLEM_BRIEF.md", "status": "synced", "ref": "<ref>", "store": "<store>", "synced_at": "2026-11-25" },
+    "retro:2026-11-25": { "path": "/Users/pm/portal-cliente/discovery/exportar-facturas/RETRO-2026-11-25.md", "status": "pending", "ref": "", "store": "", "synced_at": "" }
+  }
+}
+```
+
+`<workdir>/discovery/store.json`, with the store's own fields after `store`:
+
+```json
+{ "store": "<store>", "<the store's own field>": "…" }
+```
 
 ## The store contract
 

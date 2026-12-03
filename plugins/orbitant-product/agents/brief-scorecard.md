@@ -57,7 +57,7 @@ rather than an opinion:
 
 ---
 
-## The rubric
+# The rubric
 
 Scoring a **problem definition** before it reaches design and engineering. It measures the
 quality of the content, not org process; changing how definitions are scored means editing this

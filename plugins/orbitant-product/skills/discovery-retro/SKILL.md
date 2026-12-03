@@ -1,6 +1,14 @@
 ---
 name: orbitant-discovery-retro
-description: Use at the end of a product discovery session (after orbitant-problem-interrogator and/or brief-stress-test), run by the PM/PO or by the discover command, to harvest feedback and produce a durable hand-off file for the technical team — routing each learning into skill improvement, domain knowledge to capture, or UX friction.
+description: |
+  Use at the end of a product discovery session (after orbitant-problem-interrogator and/or
+  brief-stress-test), run by the PM/PO or by the discover command, to harvest feedback and
+  produce a durable hand-off file for the technical team — routing each learning into skill
+  improvement, domain knowledge to capture, or UX friction. Also when a reminder says a
+  discovery ended with its retro pending. Trigger phrases: "let's wrap up", "how did the
+  session go", "retro", "close the discovery", "hand this to the tech team", "cierra la
+  discovery", "hagamos la retro", "pásaselo al equipo técnico". Run it even if the PM doesn't
+  ask for a retro, once a brief or a stress test has just been finalized.
 version: "1.0.0"
 license: MIT
 metadata:
@@ -69,6 +77,16 @@ finding** with a tag so the team can triage:
   had to explain, a constraint discovered). Candidate for the **domain pack** — keep it
   **out** of the agnostic skills.
 - **`[UX]`** — friction in how it felt to the PM (confusing, got stuck, too long/short).
+
+One routed finding per tag, from a discovery about exporting invoices:
+
+- `[SKILL] The skill asked who can export before the cut into a base, then again after it —
+  evidence: the PM answered the same question twice.` Generic: it would happen on any feature.
+- `[DOMAIN] An issued invoice is never edited: it is voided and a new one is issued — evidence:
+  the PM explained it in the scenarios block; recurs? yes.` Specific to invoicing, so it is
+  domain, not skill.
+- `[UX] Three questions in a row about permissions felt like a form — evidence: "¿otra vez
+  permisos?"`
 
 ## Ask the PM for feedback (do this before finalizing)
 
