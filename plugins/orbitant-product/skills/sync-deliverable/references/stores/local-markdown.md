@@ -5,6 +5,8 @@ be committed and reviewed with the rest of the repository. The default store.
 
 **For the PM:** "en una carpeta de este repo".
 
+Every line for the PM in this file is an example in Spanish: say it in the PM's language.
+
 The store's folder is not the run's working copy. It receives records, like any other store, and
 never reads the deliverables in `discovery/<slug>/`.
 
@@ -27,7 +29,9 @@ folder.
 ### Steps
 
 1. Propose `docs/discovery` in one line and let the PM accept it or name another folder inside
-   the working folder.
+   the working folder. Do not accept `discovery` itself, in any letter case: it holds the run's
+   working copy, and on case-insensitive filesystems `retro-<date>.md` there is the same file
+   as `RETRO-<date>.md`. Say so in one line and ask for another folder.
 2. Write `<workdir>/discovery/store.json` with the destination fields, and tell the PM where the
    records will go.
 
@@ -49,8 +53,10 @@ Every record.
 4. **Return** the path relative to the working folder as the reference, and the line
    *"Guardado en `<path>`."*
 
-To update only a brief's `status` (the stress test side effect), rewrite the `status` line of the
-brief's file.
+## Update status
+
+Rewrite only the `status` line of the record's file, at its reference or at the path *Find and
+upsert* gives for its `feature` and `type`. With no such file, there is nothing to update.
 
 ## Failure messages
 

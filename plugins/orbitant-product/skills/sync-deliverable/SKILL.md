@@ -45,18 +45,20 @@ IDs, tool names, JSON or error dumps.
 ## The store contract
 
 Every store file opens with a **For the PM:** line, the words used to offer it, and defines
-these six parts, under these headings. This skill calls them in this order:
+these seven parts, under these headings. This skill calls them in this order:
 
 1. **Detect.** How to tell whether the store can be used in this session.
-2. **Login message.** One plain line for the PM saying what would make the store usable, for
-   Claude Code and for Cowork.
+2. **Login message.** One plain line for the PM saying what would make the store usable, in
+   each runtime the store file says it can be reached from.
 3. **Resolve the destination.** The questions to the PM and the fields it writes into
    `store.json`. A store may also recognise an old destination file here.
 4. **Accept.** Whether the store can take this record: its own limits only. Accept never judges
    whether the deliverable is good; the card does that.
 5. **Find and upsert.** How a record is found again by `feature` and `type` (plus `title` for a
    retro), created or updated, and the reference it returns.
-6. **Failure messages.** The no-access line and the generic retry line.
+6. **Update status.** How to change only the `status` of a record already kept, found by its
+   reference or by `feature` and `type`. A stress test uses it on its brief's record.
+7. **Failure messages.** The no-access line and the generic retry line.
 
 A store receives a **record**, never a path to the working copy.
 
@@ -78,6 +80,11 @@ Goal: this folder knows where its deliverables are kept.
    - No access → give its no-access line, and offer the other stores. A store the PM picks then
      becomes this folder's store; the PM can change it later by asking for another one.
 4. Report ready in one line, unless the store already told the PM where the deliverables go.
+
+**Changing the store.** When the PM asks for another store, run steps 2 and 3 for it. Then set
+every item of this folder's features in `sync.json` to `pending`, keeping its `ref` and `store`:
+*Mode: sync* ignores a reference written by another store, so each record is created again in
+the new one.
 
 Never ask for IDs. This is the only point where the discovery may wait on the PM for
 persistence.
@@ -116,18 +123,21 @@ The file of each item, in `discovery/<slug>/`: `brief` → `PROBLEM_BRIEF.md`, `
 5. **Build the record** from the deliverable, as the contract's *The record* says: `body` is the
    content without its frontmatter, and `updated` is the frontmatter's `generated_at`. For a
    brief's `status`, read `verdict` from the ledger `<home>/.discovery/<slug>/state.json`. For
-   `brief`, use the brief's `ref` from `sync.json` when known.
+   `brief`, use the brief's `ref` from `sync.json` when it is known and trusted.
+
+   **A `ref` is trusted only when its item's `store` is the store in `store.json`.** A `ref`
+   written by another store — the folder changed store since — is treated as empty here and in
+   steps 7 and 8, so the record is looked up by `feature` and `type` instead.
 6. **Accept.** Run the store's *Accept*. Rejected → leave `pending`, say the store's reason in
    one line, stop.
 7. **Find and upsert.** Run the store's *Find and upsert*, with `artifacts.<item>.ref` as the
-   known reference when set. It returns the record's reference.
+   known reference when it is set and trusted. It returns the record's reference.
 8. **Status side effect** (stress test only). Take the verdict from the stress test's own last
    line, not from the ledger, which may not be written yet. Apply the contract's status rule to
-   the brief: find the brief's record by its `ref`, or by `feature` and `type`, and update its
-   `status` the way the store's *Find and upsert* describes. If the brief has no record yet,
-   skip this step: the brief's own sync sets its status.
-9. **Record.** In `sync.json`, set this item's `status: "synced"`, `ref` and `synced_at` (today,
-   `YYYY-MM-DD`).
+   the brief with the store's *Update status*, passing the brief's `ref` when it is trusted. If
+   the brief has no record yet, skip this step: the brief's own sync sets its status.
+9. **Record.** In `sync.json`, set this item's `status: "synced"`, `ref`, `store` (the store in
+   `store.json`) and `synced_at` (today, `YYYY-MM-DD`).
 10. **Tell the PM** the store's one line from *Find and upsert*.
 
 ### When something fails

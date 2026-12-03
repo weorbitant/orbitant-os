@@ -81,7 +81,7 @@ rename its fields or reshape its body, never change what a field means.
 | `type` | `brief`, `stress_test` or `retro` |
 | `feature` | the discovery's slug, verbatim; it joins the records of one discovery |
 | `title` | `<Type> — <feature title>`, with `<Type>` one of `Brief`, `Stress test`, `Retro`; a retro's title ends with its date: `Retro — <feature title> — <YYYY-MM-DD>` |
-| `status` | `draft`, `current` or `obsolete` (see the status rule) |
+| `status` | `draft` or `current` (see the status rule) |
 | `updated` | the deliverable's `generated_at` |
 | `summary` | at most 200 characters, in the PM's language: what it solves and for whom; cut with `…` rather than exceed |
 | `keywords` | 4 to 10: domain synonyms, acronyms and the English term |
@@ -97,8 +97,7 @@ How to fill the fields that need reading:
   - Stress test: `VERDICT: <READY|NOT_READY|BLOCKED> · <n> blocking, <m> non-blocking`, plus
     the main gap if it fits, written in the PM's language.
   - Retro: the count per tag (`[SKILL]`, `[DOMAIN]`, `[UX]`) plus the headline finding.
-- **`keywords`**: reuse the store's existing keywords that mean the same before adding one;
-  never a near-duplicate such as `invoice` next to `invoices`.
+- **`keywords`**: never a near-duplicate such as `invoice` next to `invoices`.
 
 ### Status rule
 
@@ -107,6 +106,8 @@ How to fill the fields that need reading:
 - A stress test and a retro are always `current`.
 - Keeping a stress test also sets its brief's `status`: `current` for `READY`, `draft` for
   `NOT_READY` or `BLOCKED`, since neither can be built.
+- No rule makes a record obsolete. A store may let a person retire a record by hand; that is the
+  store's own state, and a sync never sets it or undoes it.
 
 ## Check index
 

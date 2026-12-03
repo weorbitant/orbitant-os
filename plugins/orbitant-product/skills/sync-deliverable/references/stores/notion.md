@@ -4,7 +4,15 @@ Keeps each record as one page of the product's **`Descubrimiento de producto`** 
 Notion, written as the PM. One record per deliverable, never a subpage. Notion property names
 and values stay in Spanish, exactly as written below.
 
+This is not a generic Notion store. It follows Orbitant's product map convention: a
+`<Product> — Mapa de producto` page under a `<Product> TECH` or `<Client> TECH` page, holding a
+`Descubrimiento de producto` database with the properties below. It works in a workspace laid
+out that way; another layout needs a store file of its own.
+
 **For the PM:** "en Notion", in the base *Descubrimiento de producto* of the product's map.
+
+Every line for the PM in this file is an example in Spanish: say it in the PM's language. The
+Notion names (page titles, the database, its properties and their values) stay in Spanish.
 
 ## Capabilities
 
@@ -153,11 +161,15 @@ upsert*).
 |---|---|---|
 | `title` | `"Título"` | as is, e.g. `Brief — Exportar facturas a Excel` |
 | `type` | `"Tipo"` | `brief` → `Brief`, `stress_test` → `Stress test`, `retro` → `Retro` |
-| `status` | `"Estado"` | `draft` → `Borrador`, `current` → `Vigente`, `obsolete` → `Obsoleto` |
+| `status` | `"Estado"` | `draft` → `Borrador`, `current` → `Vigente`; see *Obsoleto* below |
 | `updated` | `"Actualizado"` | as is |
 | `summary` | `"Resumen"` | as is |
 | `keywords` | `"Palabras clave"` | first read the property's existing options and reuse any that mean the same; never add a near-duplicate |
 | `feature` | `"Funcionalidad"` | as is |
+
+**Obsoleto.** Only a person sets `"Estado"` to `Obsoleto`, by hand, to retire a record. A sync
+never sets it and never undoes it: when the record found has `Obsoleto`, update every other
+property and the content, and leave `"Estado"` as it is. The person wins.
 
 ### Record to body
 
@@ -187,8 +199,11 @@ upsert*).
    that the record is too long for agents to read whole. It still counts as kept.
 4. **Return** the page URL as the reference, and the line *"Guardado en Notion: <Título>."*
 
-To update only a brief's `status` (the stress test side effect), find the brief's page and update
-its `"Estado"`.
+## Update status
+
+Find the record as in *Find and upsert*, step 1, and update only its `"Estado"`, mapped as in
+*Record to properties*. A record a person set to `Obsoleto` keeps it. With no record found,
+there is nothing to update.
 
 ## Failure messages
 

@@ -11,7 +11,7 @@ const unwrapped = (text) => text.replace(/\s+/g, ' ');
 
 const STORES_DIR = 'skills/sync-deliverable/references/stores';
 const CONTRACT = 'skills/sync-deliverable/references/deliverables.md';
-const STORE_CONTRACT = ['Detect', 'Login message', 'Resolve the destination', 'Accept', 'Find and upsert', 'Failure messages'];
+const STORE_CONTRACT = ['Detect', 'Login message', 'Resolve the destination', 'Accept', 'Find and upsert', 'Update status', 'Failure messages'];
 const CARD_FIELDS = ['Produced by', 'Required content', 'Invalid on sight', 'Valid when', 'Record'];
 const CARDS = ['Brief', 'Stress test', 'Retro', 'Scorecard'];
 
@@ -120,6 +120,13 @@ test('the contract never says how or where a deliverable is stored', () => {
   assert.doesNotMatch(contract, /\b(page|database|data source|MCP)\b/i);
 });
 
+test('the core and the store contract carry no store state and name no runtime', () => {
+  const contract = unwrapped(read(CONTRACT));
+  assert.doesNotMatch(contract, /existing keywords|`obsolete`|Claude Code|Cowork/);
+  const storeContract = unwrapped(section(read('skills/sync-deliverable/SKILL.md'), '## The store contract'));
+  assert.doesNotMatch(storeContract, /Claude Code|Cowork/);
+});
+
 test('every store implements the six parts, and the sync skill names them in order', () => {
   for (const name of stores()) {
     const text = read(`${STORES_DIR}/${name}.md`);
@@ -210,9 +217,22 @@ test('notion keeps the database property names verbatim', () => {
 
 test('notion maps every record status and type to its Spanish value', () => {
   const notion = unwrapped(read(NOTION));
-  for (const pair of ['`draft` → `Borrador`', '`current` → `Vigente`', '`obsolete` → `Obsoleto`', '`brief` → `Brief`', '`stress_test` → `Stress test`', '`retro` → `Retro`']) {
+  for (const pair of ['`draft` → `Borrador`', '`current` → `Vigente`', '`brief` → `Brief`', '`stress_test` → `Stress test`', '`retro` → `Retro`']) {
     assert.ok(notion.includes(pair), pair);
   }
+  assert.match(notion, /Only a person sets `"Estado"` to `Obsoleto`/);
+  assert.match(notion, /A sync never sets it and never undoes it/);
+});
+
+test('local-markdown refuses the working copy folder as its folder', () => {
+  const steps = unwrapped(section(read(`${STORES_DIR}/local-markdown.md`), '### Steps'));
+  assert.match(steps, /Do not accept `discovery` itself, in any letter case/);
+});
+
+test('a reference is trusted only for the store that wrote it', () => {
+  const mode = unwrapped(section(read('skills/sync-deliverable/SKILL.md'), '## Mode: sync'));
+  assert.match(mode, /A `ref` is trusted only when its item's `store` is the store in `store.json`/);
+  assert.match(mode, /`store` \(the store in `store.json`\)/);
 });
 
 test('notion still reads the 0.2.0 destination file and never deletes it', () => {
