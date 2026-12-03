@@ -42,11 +42,20 @@ orbitant-os/
 │   │   ├── crm/
 │   │   ├── reports/
 │   │   └── references/
-│   └── orbitant-engineering/       <- v0.3.0 — ai-readiness, git-hygiene, owasp-scan, 12-factor, debrief (+ /ground-control)
+│   ├── orbitant-engineering/       <- v0.3.0 — ai-readiness, git-hygiene, owasp-scan, 12-factor, debrief (+ /ground-control)
+│   │   ├── .claude-plugin/
+│   │   │   └── plugin.json
+│   │   ├── commands/
+│   │   └── skills/
+│   └── orbitant-product/           <- v0.3.0 — problem-interrogator, discovery-retro, sync-deliverable (+ /discover, /score); store-agnostic core
 │       ├── .claude-plugin/
 │       │   └── plugin.json
+│       ├── agents/                 <- brief-stress-test, brief-scorecard, deliverable-sync
 │       ├── commands/
-│       └── skills/
+│       ├── hooks/                  <- the only plugin with hooks; tests live in test/orbitant-product/
+│       ├── lib/                    <- deliverable-checks.cjs, the core checks (pure, runtime-neutral)
+│       ├── references/             <- methodology
+│       └── skills/                 <- sync-deliverable/references/ holds deliverables.md (the core contract) and stores/, one file per store
 ├── website/                        <- Astro + Starlight documentation site
 │   ├── astro.config.mjs
 │   ├── public/
@@ -145,7 +154,7 @@ Each vertical is also published as a public npm package under `@orbitant` on npm
 - **Naming:** git tags and plugin folders keep the `orbitant-` prefix; the published package drops it and becomes a brain — `orbitant-marketing` -> `@orbitant/brain-marketing`, and the meta `orbitant-os` -> `@orbitant/brain`. The rule lives in `npmName()` in `scripts/lib/npm-packages.config.ts`.
 - Pushing a release tag `orbitant-{vertical}-v{X.Y.Z}` also triggers the npm publish for that vertical.
 - The meta-package `@orbitant/brain` carries its own version in `scripts/lib/meta-package.json` — bump it there and tag `orbitant-os-v{X.Y.Z}`.
-- **Publish order:** publish the three vertical packages before the meta. The meta pins them at exact versions, and its publish step refuses to run until they exist in the registry.
+- **Publish order:** publish every vertical package before the meta. The meta pins them at exact versions, and its publish step refuses to run until they exist in the registry.
 - To publish an already-tagged version (e.g. a backfill, since the tag exists from a prior marketplace release), run the workflow manually — no new tag needed: `gh workflow run publish-packages.yml -f tag=orbitant-{vertical}-v{X.Y.Z}` (builds from `main`).
 - **Auth is trusted publishing (OIDC), not a token.** There is no npm credential in the repo: the workflow exchanges its GitHub OIDC token, which is why it declares `id-token: write`.
 - **Bootstrapping a package that has never been published:** npmjs only lets you configure a trusted publisher for a package that already exists, so version one goes out by hand. Log in with `npm login` (2FA prompts as usual) and run the same script CI runs, which builds, checks the tag against the built version and applies the meta preflight:
@@ -235,16 +244,19 @@ Nothing to do for the npm package version: `build-npm-packages.ts` derives `@orb
 1. Create `plugins/orbitant-{vertical}/` with full structure (`.claude-plugin/plugin.json`, `skills/`, `agents/`, `commands/`)
 2. Add the plugin entry to `.claude-plugin/marketplace.json`
 3. Update `README.md` table
-4. Create a GitHub release when publishing
+4. Add the vertical to the literal lists in `test/build-npm-packages.test.ts` (`VERTICALS`, `PACKAGES`) and `test/parse-plugin.test.ts`; they are literals on purpose, so `npm test` fails until you do
+5. Create a GitHub release when publishing
 
 ### Writing Agents
 ```yaml
 ---
 name: agent-name
 description: What this agent specializes in
-allowed-tools: Bash, Read, Write    # restrict tools for safety
+tools: Bash, Read, Write    # restrict tools for safety
 ---
 ```
+
+`tools` is the key Claude Code honours for sub-agents. Older agents use `allowed-tools`; the plugin parser reads either, so both reach the website and the npm manifest.
 
 ### Writing Commands
 ```yaml
@@ -268,6 +280,7 @@ description: What this command does when invoked via /orbitant-{vertical}:comman
 | orbitant-marketing | 1.14.0 | Active | `orbitant-blog-post-review`, `orbitant-blog-post-create`, `orbitant-blog-post-translate`, `orbitant-tone`, `orbitant-yt-description`, `orbitant-linkedin-post`, `orbitant-image-creation`, `orbitant-newsletter`, `orbitant-x-thread`, `orbitant-x-post` | — |
 | orbitant-operations | 1.0.0 | Active | `orbitant-graceful-degradation`, `orbitant-goal-alignment`, `orbitant-voice-drafting` | `/preflight`, `/status`, `/today`, `/triage`, `/week`, `/prep`, `/crm`, `/challenge`, `/highlight`, `/opportunity`, `/todo`, `/query`, `/report` |
 | orbitant-engineering | 0.3.0 | Active | `orbitant-ai-readiness`, `orbitant-git-hygiene`, `orbitant-owasp-scan`, `orbitant-12-factor`, `orbitant-debrief` | `/ground-control` |
+| orbitant-product | 0.3.0 | Active | `orbitant-problem-interrogator`, `orbitant-discovery-retro`, `orbitant-sync-deliverable` | `/discover`, `/score` |
 
 ## Scripts
 

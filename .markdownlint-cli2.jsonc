@@ -1,4 +1,8 @@
 {
   "gitignore": true,
-  "ignores": ["docs/plans/**"]
+  "ignores": [
+    "docs/plans/**",
+    "plugins/orbitant-product/skills/problem-interrogator/SKILL.md",
+    "plugins/orbitant-product/agents/brief-scorecard.md"
+  ]
 }
