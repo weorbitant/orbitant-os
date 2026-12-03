@@ -95,14 +95,21 @@ frontmatter goes above it.
    **Write all three reviews (with the deliverable frontmatter — see above) to
    `discovery/<slug>/STRESS_TEST.md`** — one `## Audit 1|2|3` section each, verbatim, so
    `orbitant-discovery-retro` can read them; it can't see inside the sub-agents' contexts. Then close
-   the file with a **combined section**: the union of the `blocking` gaps (merge duplicates,
-   keep each gap's *To close it* and its `Closed by`), the merged **Start now / Don't build
+   the file with a **combined section** under the heading `## Combined`: the union of the
+   `blocking` gaps (merge duplicates, keep each gap's *To close it* and its `Closed by`), the
+   merged **Start now / Don't build
    yet** partition — a part is *Start now* only if every audit put it there — the merged
    **Delivers** — a success criterion counts only if every audit listed it — and as the **very
    last line of the file** the combined verdict, nothing after it: `VERDICT: NOT_READY` if the
    union has any blocking gap; otherwise `VERDICT: BLOCKED` if the merged *Delivers* is empty;
    otherwise `VERDICT: READY`. Record that combined verdict, and the size of the union in
    `blocking_counts`, in the ledger.
+
+   **Write the whole file in a single Write** — the three audits and the combined section
+   together, never the audits first and the combined section in a later Edit. The hook checks
+   every write as a finished deliverable, and a file that ends on an audit's own `VERDICT:` line
+   would be kept with the wrong verdict. The `## Audit <n>` and `## Combined` headings stay in
+   English whatever the PM's language: the checks read them.
 
 3. **Loop.** Parse the last `VERDICT:` line of the file — the combined one (match the token
    exactly — `NOT_READY` also contains "READY"). `READY` and `BLOCKED` end the loop: go to

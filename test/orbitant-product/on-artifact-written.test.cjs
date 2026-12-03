@@ -78,7 +78,7 @@ test('an invalid deliverable is blocked with its check id and leaves sync.json u
   const work = tmpDir('work-');
   const file = deliverable(
     path.join(work, 'discovery', 'x', 'STRESS_TEST.md'),
-    VALID.stress_test.replace('VERDICT: READY', 'VERDICT: READY.'),
+    VALID.stress_test.replace(/VERDICT: READY\n$/, 'VERDICT: READY.\n'),
   );
 
   const { code, stdout } = runHook(writeOf(file), home);

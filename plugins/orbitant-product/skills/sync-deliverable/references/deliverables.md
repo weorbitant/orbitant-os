@@ -41,10 +41,12 @@ Each deliverable has one card with the same fields:
 
 - **Produced by**: the discover command, steps 2 and 3, as the union of the `brief-stress-test`
   audits of one round.
-- **Required content**: a frontmatter block with `generated_at`; the merged gaps; the merged
+- **Required content**: a frontmatter block with `generated_at`; one `## Audit <n>` section per
+  audit, verbatim; after the last audit, a `## Combined` section with the merged gaps, the merged
   *Start now / Don't build yet* partition and *Delivers*; the combined verdict as the very last
-  line.
-- **Invalid on sight**: `frontmatter-generated-at`, `stress-test-verdict`.
+  line. Those two headings stay in English whatever the PM's language, because the checks read
+  them.
+- **Invalid on sight**: `frontmatter-generated-at`, `stress-test-verdict`, `stress-test-combined`.
 - **Valid when**: every blocking gap carries its *To close it* question.
 - **Record**: kept. `type` is `stress_test`.
 
@@ -116,6 +118,7 @@ runtime's executable checks implement exactly these ids.
 | `frontmatter-generated-at` | Brief, Stress test, Retro, Scorecard | start with a frontmatter block whose `generated_at` is a `YYYY-MM-DD` date |
 | `brief-title` | Brief | have a `# Problem brief — <title>` heading with a non-empty title |
 | `stress-test-verdict` | Stress test | end with a last non-empty line that is exactly `VERDICT: READY`, `VERDICT: NOT_READY` or `VERDICT: BLOCKED` |
+| `stress-test-combined` | Stress test | have a `## Combined` heading after the last `## Audit <n>` heading, so an audit's own `VERDICT:` line is never read as the combined one |
 | `retro-title` | Retro | have a `# Discovery retro — <feature> — <date>` heading |
 | `retro-tags` | Retro | start every item under `## Findings (routed)` with `[SKILL]`, `[DOMAIN]` or `[UX]` |
 | `scorecard-score` | Scorecard | carry a non-empty `score` in its frontmatter |

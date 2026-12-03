@@ -36,17 +36,28 @@ test('brief-title: missing heading or empty title', () => {
   assert.deepEqual(ids('brief', VALID.brief.replace('# Problem brief — Exportar facturas a Excel', '# Problem brief — ')), ['brief-title']);
 });
 
+const withLastLine = (tail) => VALID.stress_test.replace(/VERDICT: READY\n$/, tail);
+
 test('stress-test-verdict: the verdict must be the exact last line', () => {
   const failing = [
-    VALID.stress_test.replace('VERDICT: READY', 'VERDICT: READY.'),
-    VALID.stress_test.replace('VERDICT: READY', 'verdict: ready'),
-    VALID.stress_test.replace('VERDICT: READY\n', 'VERDICT: READY\n\nOne more thought.\n'),
-    VALID.stress_test.replace('VERDICT: READY\n', ''),
+    withLastLine('VERDICT: READY.\n'),
+    withLastLine('verdict: ready\n'),
+    withLastLine('VERDICT: READY\n\nOne more thought.\n'),
+    withLastLine(''),
   ];
   for (const content of failing) assert.deepEqual(ids('stress_test', content), ['stress-test-verdict']);
   for (const verdict of ['NOT_READY', 'BLOCKED']) {
-    assert.deepEqual(ids('stress_test', VALID.stress_test.replace('READY', verdict)), []);
+    assert.deepEqual(ids('stress_test', withLastLine(`VERDICT: ${verdict}\n`)), []);
   }
+});
+
+test('stress-test-combined: an audit\'s own verdict is not the combined one', () => {
+  const auditsOnly = VALID.stress_test.replace(/\n## Combined\n- none blocking\n\nVERDICT: READY\n$/, '\n');
+  assert.match(auditsOnly, /VERDICT: READY\n+$/);
+  assert.deepEqual(ids('stress_test', auditsOnly), ['stress-test-combined']);
+  const combinedFirst = VALID.stress_test.replace('## Combined\n', '').replace('## Audit 1\n', '## Combined\n\n## Audit 1\n');
+  assert.deepEqual(ids('stress_test', combinedFirst), ['stress-test-combined']);
+  assert.deepEqual(ids('stress_test', VALID.stress_test.replace('## Combined', '## Combined verdict')), ['stress-test-combined']);
 });
 
 test('retro-title: missing heading', () => {

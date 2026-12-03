@@ -179,6 +179,9 @@ test('the producers keep literal the headings the checks read, whatever the PM l
   assert.match(retroLanguage, /`## Findings \(routed\)` heading/);
   assert.match(retroLanguage, /stay exactly as written/);
   assert.match(unwrapped(read('skills/problem-interrogator/SKILL.md')), /except the title's words `# Problem brief —` before the title/);
+  const discover = unwrapped(read('commands/discover.md'));
+  assert.match(discover, /The `## Audit <n>` and `## Combined` headings stay in English whatever the PM's language/);
+  assert.match(discover, /Write the whole file in a single Write/);
 });
 
 test('the retro and the score command follow the contract', () => {

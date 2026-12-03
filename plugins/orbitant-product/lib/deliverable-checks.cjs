@@ -3,6 +3,8 @@
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const VERDICT_LINE = /^VERDICT: (READY|NOT_READY|BLOCKED)$/;
 const RETRO_TAG = /^[-*]\s+\[(SKILL|DOMAIN|UX)\]/;
+const AUDIT_HEADING = /^## Audit \d/;
+const COMBINED_HEADING = /^## Combined\s*$/;
 
 function lines(content) {
   return content.replace(/\r\n?/g, '\n').split('\n');
@@ -63,6 +65,15 @@ const CHECKS = {
       return VERDICT_LINE.test(last)
         ? null
         : 'the last non-empty line is not exactly VERDICT: READY, VERDICT: NOT_READY or VERDICT: BLOCKED';
+    },
+  },
+  'stress-test-combined': {
+    appliesTo: ['stress_test'],
+    run(content) {
+      const all = lines(content);
+      const lastAudit = all.map((line) => AUDIT_HEADING.test(line)).lastIndexOf(true);
+      const combined = all.findIndex((line, i) => i > lastAudit && COMBINED_HEADING.test(line));
+      return combined === -1 ? 'there is no "## Combined" section after the audits' : null;
     },
   },
   'retro-title': {
