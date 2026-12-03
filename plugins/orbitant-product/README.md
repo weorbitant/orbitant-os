@@ -71,6 +71,41 @@ to the same database.
 Adding another place (Confluence, a vector store, …) is one new file in
 `skills/sync-deliverable/references/stores/`; nothing else changes.
 
+## How it is built (for maintainers)
+
+Each layer owns its files and decides one thing. A layer may call the contract of the layer below
+it, never read or write that layer's files, and nothing outside the store layer names a store, its
+tools or its field names. `test/orbitant-product/plugin-contract.test.cjs` enforces it.
+
+| Layer | Decides | Owns |
+|---|---|---|
+| **Core** | What a discovery produces and when each deliverable is valid | `skills/sync-deliverable/references/deliverables.md` and its executable checks, `lib/deliverable-checks.cjs` (content in, failed check ids out, no I/O); the producers in `commands/`, `skills/problem-interrogator/`, `skills/discovery-retro/` and `agents/brief-*` |
+| **Runtime** | How this runtime gets a deliverable's content and when it checks it | `hooks/on-artifact-written.cjs`, the working copy in `discovery/<slug>/`, the ledger |
+| **Sync** | What still has to be kept; builds the record; picks the store | `skills/sync-deliverable/SKILL.md`, `agents/deliverable-sync.md`, `hooks/lib/sync-state.cjs`, `hooks/on-session-start.cjs`, `sync.json`, the `store` field of `store.json` |
+| **Stores** | Whether they accept a record, and how and where they keep it | `skills/sync-deliverable/references/stores/<store>.md` and every other `store.json` field |
+
+Where each part runs:
+
+- **Preflight** (choosing and logging in to a store) runs in the conversation, because it needs
+  the PM.
+- **The core checks** run in the `PostToolUse` hook: mechanical, no model, no store. The check and
+  the mark as pending live in one entry point because hooks on the same event run in parallel,
+  and two scripts would race.
+- **The judgment checks, the record and the store** run in the `deliverable-sync` sub-agent, so
+  the store's instructions and tool output never enter the interview. It has no `tools`
+  restriction, so it inherits the session's connectors. In a runtime without sub-agents the
+  conversation runs the same steps.
+- **What is still pending** resurfaces from the `SessionStart` hook.
+
+The working copy always wins: every sync rebuilds the record from it, and no store reads it.
+
+**What is portable.** The core is: an agent that is not Claude Code can take `deliverables.md`
+and `lib/deliverable-checks.cjs` and keep the record in its own code. The store files are
+adapters for a session with a model and connectors (a PM to ask, a login, a working folder and a
+home), not the persistence port of the vertical. The run itself still assumes Claude Code or
+Cowork: the judges and the retro read the deliverables by path, and the hooks and sub-agents are
+theirs.
+
 ## Install
 
 **Claude Code:**
