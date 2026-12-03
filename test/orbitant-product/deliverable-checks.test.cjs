@@ -20,10 +20,14 @@ test('frontmatter-generated-at: no frontmatter block', () => {
 });
 
 test('frontmatter-generated-at: a generated_at that is not a date', () => {
-  for (const value of ['today', '2026-13-01', '25/11/2026', '']) {
+  for (const value of ['today', '2026-13-01', '2026-02-31', '2026-04-31', '2025-02-29', '25/11/2026', '']) {
     const content = VALID.stress_test.replace('generated_at: 2026-11-25', `generated_at: ${value}`);
     assert.deepEqual(ids('stress_test', content), ['frontmatter-generated-at'], value);
   }
+});
+
+test('frontmatter-generated-at: a leap day passes', () => {
+  assert.deepEqual(ids('brief', VALID.brief.replace('2026-11-25', '2028-02-29')), []);
 });
 
 test('frontmatter-generated-at: a quoted date passes, Windows line endings too', () => {
@@ -69,6 +73,20 @@ test('retro-tags: an untagged finding, or no findings section', () => {
   assert.deepEqual(ids('retro', untagged), ['retro-tags']);
   assert.match(checkDeliverable('retro', untagged)[0].reason, /\[BUG\]/);
   assert.deepEqual(ids('retro', VALID.retro.replace('## Findings (routed)', '## Findings')), ['retro-tags']);
+});
+
+test('retro-tags: numbered findings are checked too', () => {
+  const numbered = VALID.retro
+    .replace('- [SKILL] the cut came late', '1. [SKILL] the cut came late')
+    .replace('- [DOMAIN] an invoice', '2. [DOMAIN] an invoice');
+  assert.deepEqual(ids('retro', numbered), []);
+  assert.deepEqual(ids('retro', numbered.replace('1. [SKILL]', '1.')), ['retro-tags']);
+});
+
+test('retro-tags: a retro with no findings says so in a plain line', () => {
+  const findings = /## Findings \(routed\)\n[\s\S]*?\n\n/;
+  assert.deepEqual(ids('retro', VALID.retro.replace(findings, '## Findings (routed)\nSin hallazgos en esta sesión.\n\n')), []);
+  assert.deepEqual(ids('retro', VALID.retro.replace(findings, '## Findings (routed)\n- Sin hallazgos en esta sesión.\n\n')), ['retro-tags']);
 });
 
 test('retro-tags: items in other sections are not findings', () => {

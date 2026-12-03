@@ -121,5 +121,5 @@ runtime's executable checks implement exactly these ids.
 | `stress-test-verdict` | Stress test | end with a last non-empty line that is exactly `VERDICT: READY`, `VERDICT: NOT_READY` or `VERDICT: BLOCKED` |
 | `stress-test-combined` | Stress test | have a `## Combined` heading after the last `## Audit <n>` heading, so an audit's own `VERDICT:` line is never read as the combined one |
 | `retro-title` | Retro | have a `# Discovery retro — <feature> — <date>` heading |
-| `retro-tags` | Retro | start every item under `## Findings (routed)` with `[SKILL]`, `[DOMAIN]` or `[UX]` |
+| `retro-tags` | Retro | start every list item, bulleted or numbered, under `## Findings (routed)` with `[SKILL]`, `[DOMAIN]` or `[UX]`; a retro with no findings writes one plain sentence there instead of a list |
 | `scorecard-score` | Scorecard | carry a non-empty `score` in its frontmatter |

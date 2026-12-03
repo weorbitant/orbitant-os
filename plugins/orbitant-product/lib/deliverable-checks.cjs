@@ -2,7 +2,8 @@
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const VERDICT_LINE = /^VERDICT: (READY|NOT_READY|BLOCKED)$/;
-const RETRO_TAG = /^[-*]\s+\[(SKILL|DOMAIN|UX)\]/;
+const LIST_ITEM = /^([-*]|\d+[.)])\s/;
+const RETRO_TAG = /^([-*]|\d+[.)])\s+\[(SKILL|DOMAIN|UX)\]/;
 const AUDIT_HEADING = /^## Audit \d/;
 const COMBINED_HEADING = /^## Combined\s*$/;
 
@@ -26,9 +27,11 @@ function frontmatter(content) {
 function isDate(value) {
   const match = DATE.exec(value || '');
   if (!match) return false;
+  const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 function section(content, heading) {
@@ -88,7 +91,7 @@ const CHECKS = {
     run(content) {
       const body = section(content, '## Findings (routed)');
       if (body === null) return 'there is no "## Findings (routed)" section';
-      const untagged = body.filter((line) => /^[-*]\s/.test(line) && !RETRO_TAG.test(line));
+      const untagged = body.filter((line) => LIST_ITEM.test(line) && !RETRO_TAG.test(line));
       return untagged.length
         ? `a finding does not start with [SKILL], [DOMAIN] or [UX]: "${untagged[0].trim()}"`
         : null;

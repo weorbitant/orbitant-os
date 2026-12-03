@@ -102,6 +102,8 @@ generated_at: <YYYY-MM-DD>
 - [SKILL] <the gap, one line> — evidence: <what happened in the session>
 - [DOMAIN] <the rule/term> — evidence: <where it came up>; recurs? <yes / unsure>
 - [UX] <the friction> — evidence: <quote or moment>
+(With no findings at all, one plain sentence here instead of a list, e.g.
+"No findings in this session." — never an untagged list item.)
 
 ## Domain knowledge to capture
 - The [DOMAIN] items restated as candidates for the domain pack, each with a one-line
