@@ -44,6 +44,17 @@ test('parsePlugin reads operations agents and commands', () => {
   assert.ok(cmd.content.length > 0, 'command body captured');
 });
 
+test('parsePlugin reads an agent restricted with tools: as well as allowed-tools:', () => {
+  const plugin = parsePlugin(path.join(PLUGINS, 'orbitant-product'));
+  assert.ok(plugin);
+  for (const name of ['brief-scorecard', 'brief-stress-test']) {
+    const agent = plugin.agents.find((a) => a.name === name);
+    assert.ok(agent, `${name} present`);
+    assert.equal(agent.allowedTools, 'Read', name);
+  }
+  assert.equal(plugin.agents.find((a) => a.name === 'deliverable-sync')?.allowedTools, undefined);
+});
+
 test('parseAllPlugins returns every vertical', () => {
   const all = parseAllPlugins(PLUGINS);
   const names = all.map((p) => p.name).sort();
