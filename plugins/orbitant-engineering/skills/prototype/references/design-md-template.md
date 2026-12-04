@@ -1,60 +1,103 @@
-# Design — <product name>
+# Design — <Product name>
 
 <!--
-  Template for a product repository's `design/DESIGN.md`, kept by its
-  designers. Prototypes (the design ping-pong in a thread) and development agents
-  read it. Short and concrete beats complete: a copyable snippet is worth more
-  than a paragraph describing it. Delete any section that does not apply.
-  If the repository already has a Tailwind config or token files, point to
-  them instead of repeating their values.
+Template for a product repository's design/DESIGN.md, kept by its designers. Prototypes and
+development agents read it. Replace everything in <angle brackets>, delete what doesn't apply.
+Aim for 1–4 pages: concrete values and short rules beat long prose.
 -->
 
-## Product and users
+## Product
 
-<!-- Who uses it, on which device most of the time, and the one task that matters most. -->
+<One paragraph: what the product is, who uses it and for what, and the tone of the UI
+(e.g. "a B2B dashboard for finance teams: dense, calm, no decoration").>
 
-## Principles
-
-<!-- Three to five lines that are this product's own (e.g. "high density: expert users who scan, not read"). -->
+Stack: <e.g. Vue 3 + Tailwind 4>. <If you use Tailwind, say so: prototypes will use the same classes.>
 
 ## Tokens
 
-| Token | Tailwind | Use |
-|---|---|---|
-| primary | `bg-[#0f766e]` / `text-[#0f766e]` | main action, links |
-| surface | `bg-white` | cards, tables |
-| background | `bg-slate-50` | page |
-| text | `text-slate-900` | body |
-| muted | `text-slate-600` | secondary text |
-| danger | `text-red-700` | errors |
-| radius | `rounded-md` | everything |
-| font | `font-sans` (Inter) | everything |
+CSS custom properties ready for the prototype's Tailwind `@theme`, with the exact values from the code
+(whatever your project uses: Tailwind, CSS variables, SCSS, a theme object):
 
-<!-- Source of truth, if any: `tailwind.config.ts`, `src/styles/tokens.css`, … Replace the example values above with the product's. -->
+```css
+--color-primary: #2563eb;       /* main actions, links, focus ring */
+--color-primary-hover: #1d4ed8; /* hover on primary */
+--color-danger: #dc2626;        /* destructive actions, errors */
+--color-success: #15803d;       /* confirmations */
+--color-surface: #ffffff;       /* cards, modals */
+--color-background: #f9fafb;    /* page background */
+--color-text: #111827;          /* body text */
+--color-muted: #6b7280;         /* secondary text, metadata */
+--color-border: #e5e7eb;        /* dividers, input borders */
+--font-sans: Inter, system-ui, sans-serif;
+--radius-card: 8px;             /* cards, inputs, buttons */
+--shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+```
+
+- Type scale: page title <30px bold>, section title <20px semibold>, body <16px>, small <14px>.
+- Spacing: <4px base; cards 24px padding, page 16px × 40px, gaps 4/8/16/24>.
+
+## Layout
+
+- Max width: <max-w-5xl centered>.
+- Header: <sticky, white with blur, app name left, navigation right>.
+- Navigation: <top links; active link in primary>.
+- <Typical screen: page title, primary action top right, content in cards.>
 
 ## Components
 
-### Primary button
+- **Buttons**: <primary = solid primary, white text; secondary = white with border; danger = solid danger,
+  only for destructive actions and always behind a confirmation dialog>.
+- **Inputs**: <label above, full width, border-gray-300, focus ring primary; errors in red below the field>.
+- **Cards**: <white, rounded-lg, shadow-md, p-6>.
+- **Tables**: <for lists over 10 items; header gray-50; actions in the last column>.
+- **Modals**: <centered dialog, title + text + actions right aligned, Cancel always present>.
+- **Toasts / messages**: <inline under the form for errors, green text for success>.
 
-```html
-<button class="min-h-11 rounded-md bg-[#0f766e] px-4 py-2 font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:ring-offset-2">
-  Guardar
-</button>
-```
+## States
 
-### Text input
+- **Empty**: <icon + one sentence + primary action>.
+- **Loading**: <skeletons for lists, spinner inside buttons>.
+- **Error**: <inline message with a retry action>.
 
-```html
-<label for="name" class="block text-sm font-medium">Nombre</label>
-<input id="name" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0f766e]" />
-```
+## Accessibility and naming
 
-<!-- One heading and one copyable snippet per component the product uses: table, badge, empty state, dialog, … The two above are examples: replace them with the product's own. -->
+- Controls: <named by their visible text; icon buttons and repeated controls by aria-label: "Delete {name}",
+  "Edit {name}">.
+- Header and navigation: <links "Dashboard", "Projects", "Settings"; account menu button "Account">.
+- Messages: <success in role="status", errors in role="alert">. Form errors: <under the field, linked with
+  aria-describedby>.
+- Each screen: <one h1 with the screen name; main content in <main>>.
 
-## Patterns
+## Content
 
-<!-- How this product does lists, forms, errors, loading and confirmations: one short paragraph or snippet each. -->
+- Language: <English>. Tone: <direct and friendly, no exclamation marks>.
+- Vocabulary: <we say "workspace", never "project"; "member", never "user">.
+- Formats: <dates "19 Nov 2026", currency "€1,200.00">.
 
-## Microcopy
+## Screens
 
-<!-- Tú or usted, tone, words the product uses for its things (and words it avoids). -->
+| Screen | Route | What it does |
+|---|---|---|
+| <Dashboard> | `</>` | <Summary of ...> |
+| <Settings> | `</settings>` | <Profile and preferences> |
+
+## Where things are
+
+How the code is organized, so a prototype or an agent can go from a route to the code of its screen. Conventions, not a
+list per screen: it stays true when screens are added.
+
+- Router: `<src/router.tsx>`
+- Pages and features: `<pages in src/pages/ are thin; each feature's UI lives in src/features/<feature>/>`
+- Shared components: `<src/shared/ui/>`
+- Tokens: `<src/shared/styles/tokens.css>`
+- Tests: `<src/**/*.test.tsx, Vitest + Testing Library; helpers in test/utils.tsx>` · mocks/fixtures: `<test/fixtures/>`
+
+## Known gaps
+
+- <e.g. no empty states yet; the nav has no active state; two different button styles in Billing.>
+
+## Constraints for prototypes
+
+- <Use only the tokens above; no new colors.>
+- <Reuse existing components before inventing new ones.>
+- <Every destructive action needs a confirmation dialog.>
