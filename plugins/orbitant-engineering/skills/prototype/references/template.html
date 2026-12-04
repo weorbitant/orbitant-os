@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<!--
+  DESIGN PROTOTYPE: projects (template example)
+  Purpose: validate a design in a conversation thread. Not production code.
+  Template note: a worked example of the shape, not a layout to copy. Keep verbatim
+  the PROTOTYPE ONLY parts (form shim, initialState, hash router, the
+  "Prototype screens" bar) and the script tags with their versions; replace the
+  domain, the copy, the @theme tokens, the DEV comments and the acceptance criteria.
+  For development: the markup, the copy, the DEV comments and the acceptance
+  criteria at the end are the spec; the PROTOTYPE ONLY parts are scaffolding, not
+  to be built.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — Prototype</title>
+
+<!-- Tailwind (browser build). Design tokens from the design guide go in @theme. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-danger: #dc2626;
+    --color-success: #15803d;
+    --radius-card: 0.5rem;
+  }
+  [v-cloak] { display: none !important; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.global.prod.js"></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+
+<!-- Vue mounts on #prototype; the screen is <main id="app"> -->
+<div id="prototype" v-cloak>
+  <!-- Header -->
+  <header class="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+      <span class="text-xl font-semibold">Projects</span>
+      <nav aria-label="Main" class="flex items-center gap-4 text-sm font-medium">
+        <div v-if="session" class="flex items-center gap-4">
+          <span class="text-gray-600">{{ session.name }}</span>
+          <button type="button" class="text-gray-700 hover:text-primary" @click="logout()">Log out</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="mx-auto max-w-5xl px-4 py-10 pb-20">
+
+    <!-- DEV: route /login · no session required; with a session, redirect to /projects -->
+    <section v-if="route.name === 'login'" class="mx-auto max-w-sm rounded-card bg-white p-6 shadow-md">
+      <h1 class="mb-6 text-2xl font-bold">Log in</h1>
+      <!-- DEV (proposed): POST /api/auth/login { email, password } → 200 + session · 401 wrong credentials -->
+      <form class="flex flex-col gap-4" @submit.prevent="login($event.target)">
+        <div>
+          <label for="login-email" class="mb-1 block text-sm font-medium">Email</label>
+          <input id="login-email" name="email" type="email" required autocomplete="email"
+                 class="w-full rounded-card border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label for="login-password" class="mb-1 block text-sm font-medium">Password</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password"
+                 class="w-full rounded-card border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <p v-if="loginError" role="alert" class="text-sm font-medium text-danger">{{ loginError }}</p>
+        <button type="submit" class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">Log in</button>
+      </form>
+    </section>
+
+    <!-- DEV: route /projects · requires session -->
+    <section v-else-if="route.name === 'projects'" class="mx-auto max-w-2xl">
+      <div class="mb-6 flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Your projects</h1>
+        <a href="#/new/details" class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">New project</a>
+      </div>
+      <p v-if="notice" role="status" class="mb-4 text-sm font-medium text-success">{{ notice }}</p>
+
+      <label for="project-search" class="mb-1 block text-sm font-medium">Search projects</label>
+      <input id="project-search" v-model="search" type="search"
+             class="mb-2 w-full rounded-card border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+      <p class="mb-4 text-sm text-gray-500">Showing {{ visibleProjects.length }} of {{ projects.length }} projects</p>
+
+      <!-- DEV (proposed): GET /api/projects?q= → [{ id, name, owner, tasks, done }] -->
+      <p v-if="visibleProjects.length === 0" class="text-gray-500">No projects match "{{ search }}".</p>
+      <ul v-else class="flex flex-col gap-3">
+        <li v-for="project in visibleProjects" :key="project.id" class="rounded-card bg-white p-4 shadow-md">
+          <h2 class="font-semibold"><a :href="`#/projects/${project.id}`" class="hover:text-primary">{{ project.name }}</a></h2>
+          <p class="text-sm text-gray-500">{{ project.done }} of {{ project.tasks }} tasks done</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- DEV: route /projects/:id · requires session -->
+    <section v-else-if="route.name === 'project'" class="mx-auto max-w-2xl">
+      <a href="#/projects" class="text-sm font-medium text-primary hover:underline">All projects</a>
+      <template v-if="currentProject">
+        <h1 class="mb-2 mt-4 text-3xl font-bold">{{ currentProject.name }}</h1>
+        <p class="text-gray-600">Owner: {{ currentProject.owner }}</p>
+        <p class="mb-8 text-gray-600">{{ currentProject.done }} of {{ currentProject.tasks }} tasks done</p>
+        <button type="button" class="rounded-card px-4 py-2 font-semibold text-danger hover:bg-red-50"
+                @click="deleteDialog.showModal()">Delete project</button>
+      </template>
+      <p v-else class="mt-4 text-gray-500">This project doesn't exist.</p>
+    </section>
+
+    <!-- DEV: route /projects/new · step 1 of 2 (the prototype splits the steps into /new/details and /new/review) -->
+    <section v-else-if="route.name === 'new-details'" class="mx-auto max-w-lg rounded-card bg-white p-6 shadow-md">
+      <p class="text-sm text-gray-500">Step 1 of 2</p>
+      <h1 class="mb-6 text-2xl font-bold">New project</h1>
+      <form class="flex flex-col gap-4" @submit.prevent="toReview()">
+        <div>
+          <label for="draft-name" class="mb-1 block text-sm font-medium">Project name</label>
+          <input id="draft-name" v-model="draft.name"
+                 class="w-full rounded-card border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label for="draft-description" class="mb-1 block text-sm font-medium">Description (optional)</label>
+          <textarea id="draft-description" v-model="draft.description" rows="3"
+                    class="w-full rounded-card border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+        </div>
+        <p v-if="draftError" role="alert" class="text-sm font-medium text-danger">{{ draftError }}</p>
+        <div class="flex justify-end gap-2">
+          <a href="#/projects" class="rounded-card px-4 py-2 font-medium hover:bg-gray-100">Cancel</a>
+          <button type="submit" :disabled="!draft.name.trim()"
+                  class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover disabled:bg-gray-300">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- DEV: same route /projects/new · step 2 of 2 -->
+    <section v-else-if="route.name === 'new-review'" class="mx-auto max-w-lg rounded-card bg-white p-6 shadow-md">
+      <p class="text-sm text-gray-500">Step 2 of 2</p>
+      <h1 class="mb-6 text-2xl font-bold">Review</h1>
+      <p class="mb-2">Create {{ draft.name }} for {{ session?.name }}?</p>
+      <p class="mb-6 text-gray-600">{{ draft.description || 'No description.' }}</p>
+      <!-- DEV (proposed): POST /api/projects { name, description } → 201 project · 422 name too short -->
+      <div class="flex justify-end gap-2">
+        <button type="button" class="rounded-card px-4 py-2 font-medium hover:bg-gray-100" @click="navigate('/new/details')">Back</button>
+        <button type="button" class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover" @click="createProject()">Create project</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation modal, outside #app -->
+  <!-- DEV (proposed): DELETE /api/projects/:id → 204 -->
+  <dialog ref="deleteDialog" aria-labelledby="confirm-delete-title"
+          class="m-auto rounded-card p-6 shadow-lg backdrop:bg-black/40">
+    <h2 id="confirm-delete-title" class="mb-2 text-lg font-semibold">Delete project?</h2>
+    <p class="mb-6 text-gray-600">{{ currentProject?.name }} will be deleted for everyone.</p>
+    <div class="flex justify-end gap-2">
+      <button type="button" class="rounded-card px-4 py-2 font-medium hover:bg-gray-100"
+              @click="deleteDialog.close()">Cancel</button>
+      <button type="button" class="rounded-card bg-danger px-4 py-2 font-semibold text-white"
+              @click="deleteProject()">Yes, delete project</button>
+    </div>
+  </dialog>
+
+  <!-- PROTOTYPE ONLY: screen switcher for reviewers -->
+  <nav aria-label="Prototype screens"
+       class="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-4 bg-[#123956] px-4 py-2 text-sm text-gray-200">
+    <a v-for="screen in SCREENS" :key="screen.path" :href="`#${screen.path}`" class="hover:text-white">{{ screen.label }}</a>
+    <span class="ml-auto hidden text-xs text-[#9fd8da] sm:inline">Prototype · not production code</span>
+  </nav>
+</div>
+
+<script>
+  // PROTOTYPE ONLY: scaffolding so this file works standalone (Slack preview or a browser tab).
+  // Not part of the design; do not port. Real routes and endpoints are in the DEV comments.
+
+  // Slack's preview sandbox blocks form submission. This re-dispatches it as a plain `submit`
+  // event (after native validation) so the forms below work there too.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[type=submit], button:not([type]), input[type=submit]');
+    const form = btn && btn.form;
+    if (!form) return;
+    e.preventDefault();
+    if (!form.noValidate && !form.reportValidity()) return;
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true, submitter: btn }));
+  }, true);
+
+  const { createApp, reactive, computed, ref, toRefs, nextTick } = Vue;
+
+  // PROTOTYPE: fake data · DEV: users come from the auth service, projects from GET /api/projects
+  const initialState = () => ({
+    users: [{ email: 'ana@example.com', password: 'password123', name: 'Ana García' }],
+    session: null,
+    projects: [
+      { id: 'p1', name: 'Website redesign', owner: 'Ana García', tasks: 5, done: 3 },
+      { id: 'p2', name: 'Mobile app', owner: 'Luis Martín', tasks: 8, done: 8 },
+    ],
+    search: '',
+    draft: { name: '', description: '' },
+    draftError: '',
+    loginError: '',
+    notice: '',
+  });
+  const state = reactive(initialState());
+  const deleteDialog = ref(null); // the <dialog ref="deleteDialog">
+
+  // Hash router. Every screen, and every step of a flow, is its own route; :id is a parameter.
+  // Only the current screen is in the DOM (v-if).
+  const ROUTES = [
+    { name: 'login', path: '/login' },
+    { name: 'projects', path: '/projects', session: true },
+    { name: 'project', path: '/projects/:id', session: true },
+    { name: 'new-details', path: '/new/details', session: true },
+    { name: 'new-review', path: '/new/review', session: true },
+  ];
+  // One example path per screen, for the "Prototype screens" bar. Keep it in sync with ROUTES.
+  const SCREENS = [
+    { label: 'Log in', path: '/login' },
+    { label: 'Projects', path: '/projects' },
+    { label: 'Project', path: '/projects/p1' },
+    { label: 'New: details', path: '/new/details' },
+    { label: 'New: review', path: '/new/review' },
+  ];
+  const route = reactive({ name: '', params: {} });
+
+  function matchRoute(path) {
+    for (const r of ROUTES) {
+      const keys = [];
+      const pattern = new RegExp(`^${r.path.replace(/:(\w+)/g, (_, key) => { keys.push(key); return '([^/]+)'; })}$`);
+      const m = path.match(pattern);
+      if (m) return { ...r, params: Object.fromEntries(keys.map((key, i) => [key, decodeURIComponent(m[i + 1])])) };
+    }
+    return null;
+  }
+
+  // Guards first, then the screen.
+  function navigate(path) {
+    const match = matchRoute(path);
+    if (!match) return navigate('/projects');
+    if (match.session && !state.session) return navigate('/login');
+    if (match.name === 'login' && state.session) return navigate('/projects');
+    if (match.name === 'new-review' && !state.draft.name.trim()) return navigate('/new/details');
+    if (location.hash !== `#${path}`) history.replaceState(null, '', `#${path}`);
+    route.name = match.name;
+    route.params = match.params;
+  }
+  const currentPath = () => location.hash.slice(1) || '/login';
+  addEventListener('hashchange', () => navigate(currentPath()));
+  addEventListener('popstate', () => navigate(currentPath()));
+
+  const visibleProjects = computed(() =>
+    state.projects.filter((p) => p.name.toLowerCase().includes(state.search.trim().toLowerCase())));
+  const currentProject = computed(() => state.projects.find((p) => p.id === route.params.id));
+
+  function login(form) {
+    const { email, password } = Object.fromEntries(new FormData(form));
+    const user = state.users.find((u) => u.email === email && u.password === password);
+    if (!user) { state.loginError = 'Wrong email or password.'; return; }
+    state.loginError = '';
+    state.session = { name: user.name, email: user.email };
+    navigate('/projects');
+  }
+
+  function logout() {
+    state.session = null;
+    navigate('/login');
+  }
+
+  // Length rules are checked in the action, with the message shown in the page.
+  function toReview() {
+    if (state.draft.name.trim().length < 3) { state.draftError = 'Use at least 3 characters.'; return; }
+    state.draftError = '';
+    navigate('/new/review');
+  }
+
+  function createProject() {
+    const name = state.draft.name.trim();
+    state.projects.push({ id: crypto.randomUUID(), name, owner: state.session.name, tasks: 0, done: 0 });
+    state.draft = { name: '', description: '' };
+    state.notice = `${name} added`;
+    navigate('/projects');
+  }
+
+  function deleteProject() {
+    const { id, name } = currentProject.value;
+    state.projects = state.projects.filter((p) => p.id !== id);
+    state.notice = `${name} deleted`;
+    deleteDialog.value.close();
+    navigate('/projects');
+  }
+
+  createApp({
+    setup: () => ({
+      ...toRefs(state), route, SCREENS, deleteDialog, visibleProjects, currentProject,
+      navigate, login, logout, toReview, createProject, deleteProject,
+    }),
+  }).mount('#prototype');
+  navigate(currentPath());
+
+</script>
+
+<!--
+  ACCEPTANCE CRITERIA (agreed in the thread). Each one is a behaviour development
+  turns into a test: where a flow lands, the message that shows up, the state of a
+  control. Not the prototype's copy or fake data.
+  - Logs in, sees their projects and logs out.
+  - With wrong credentials, an error shows and they stay on Log in.
+  - Creates a project in two steps: Continue is disabled until there is a name,
+    a name under 3 characters shows an error, and the review creates it and
+    shows it in the list with a confirmation.
+  - Searching filters the list and says how many match.
+  - Deletes a project only after confirming in a dialog, then sees a confirmation.
+  - A visitor without a session who opens a project is sent to Log in.
+-->
+</body>
+</html>
