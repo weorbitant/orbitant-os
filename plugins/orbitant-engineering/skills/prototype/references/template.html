@@ -1,20 +1,14 @@
 <!DOCTYPE html>
-<!--
-  DESIGN PROTOTYPE: projects (template example)
-  Purpose: validate a design in a conversation thread. Not production code.
-  Template note: a worked example of the shape, not a layout to copy. Keep verbatim
-  the PROTOTYPE ONLY parts (form shim, initialState, hash router, the
-  "Prototype screens" bar) and the script tags with their versions; replace the
-  domain, the copy, the @theme tokens, the DEV comments and the acceptance criteria.
-  For development: the markup, the copy, the DEV comments and the acceptance
-  criteria at the end are the spec; the PROTOTYPE ONLY parts are scaffolding, not
-  to be built.
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects — Prototype</title>
+<!--
+  PROTOTYPE, not production code. What it is for: <one line, the feature and the question it answers>.
+  The spec is the markup, the copy, the DEV comments and the TWD scenarios at the end; everything marked
+  PROTOTYPE ONLY is scaffolding so the file runs on its own. Development rebuilds it in the product.
+-->
 
 <!-- Tailwind (browser build). Design tokens from the design guide go in @theme. -->
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.4"></script>
@@ -29,25 +23,30 @@
   [v-cloak] { display: none !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.global.prod.js"></script>
+<!-- Lucide icons, drawn by v-icon: <span v-icon="'settings'" class="size-4"></span> -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
 
-<!-- Vue mounts on #prototype; the screen is <main id="app"> -->
+<!-- Vue mounts on #prototype, not #root: TWD's screenDom takes #root first, and the screen is <main id="app"> -->
 <div id="prototype" v-cloak>
-  <!-- Header -->
+  <!-- App shell (outside #app): a placeholder top bar. Build the shell the design guide describes instead (sidebar,
+       top bar, bottom nav), keeping <nav aria-label="Main">: scenarios find it with screenDomGlobal + within() -->
   <header class="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
       <span class="text-xl font-semibold">Projects</span>
       <nav aria-label="Main" class="flex items-center gap-4 text-sm font-medium">
         <div v-if="session" class="flex items-center gap-4">
           <span class="text-gray-600">{{ session.name }}</span>
-          <button type="button" class="text-gray-700 hover:text-primary" @click="logout()">Log out</button>
+          <button type="button" class="flex items-center gap-1.5 text-gray-700 hover:text-primary" @click="logout()">
+            <span v-icon="'log-out'" class="size-4"></span>Log out
+          </button>
         </div>
       </nav>
     </div>
   </header>
 
-  <main id="app" class="mx-auto max-w-5xl px-4 py-10 pb-20">
+  <main id="app" class="mx-auto max-w-5xl px-4 py-10">
 
     <!-- DEV: route /login · no session required; with a session, redirect to /projects -->
     <section v-if="route.name === 'login'" class="mx-auto max-w-sm rounded-card bg-white p-6 shadow-md">
@@ -73,7 +72,9 @@
     <section v-else-if="route.name === 'projects'" class="mx-auto max-w-2xl">
       <div class="mb-6 flex items-center justify-between">
         <h1 class="text-3xl font-bold">Your projects</h1>
-        <a href="#/new/details" class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">New project</a>
+        <a href="#/new/details" class="flex items-center gap-2 rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">
+          <span v-icon="'plus'" class="size-4"></span>New project
+        </a>
       </div>
       <p v-if="notice" role="status" class="mb-4 text-sm font-medium text-success">{{ notice }}</p>
 
@@ -143,7 +144,7 @@
     </section>
   </main>
 
-  <!-- Confirmation modal, outside #app -->
+  <!-- Confirmation modal (outside #app): scenarios find it with screenDomGlobal and query inside it with within() -->
   <!-- DEV (proposed): DELETE /api/projects/:id → 204 -->
   <dialog ref="deleteDialog" aria-labelledby="confirm-delete-title"
           class="m-auto rounded-card p-6 shadow-lg backdrop:bg-black/40">
@@ -156,13 +157,6 @@
               @click="deleteProject()">Yes, delete project</button>
     </div>
   </dialog>
-
-  <!-- PROTOTYPE ONLY: screen switcher for reviewers -->
-  <nav aria-label="Prototype screens"
-       class="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-4 bg-[#123956] px-4 py-2 text-sm text-gray-200">
-    <a v-for="screen in SCREENS" :key="screen.path" :href="`#${screen.path}`" class="hover:text-white">{{ screen.label }}</a>
-    <span class="ml-auto hidden text-xs text-[#9fd8da] sm:inline">Prototype · not production code</span>
-  </nav>
 </div>
 
 <script>
@@ -208,14 +202,6 @@
     { name: 'new-details', path: '/new/details', session: true },
     { name: 'new-review', path: '/new/review', session: true },
   ];
-  // One example path per screen, for the "Prototype screens" bar. Keep it in sync with ROUTES.
-  const SCREENS = [
-    { label: 'Log in', path: '/login' },
-    { label: 'Projects', path: '/projects' },
-    { label: 'Project', path: '/projects/p1' },
-    { label: 'New: details', path: '/new/details' },
-    { label: 'New: review', path: '/new/review' },
-  ];
   const route = reactive({ name: '', params: {} });
 
   function matchRoute(path) {
@@ -241,7 +227,7 @@
   }
   const currentPath = () => location.hash.slice(1) || '/login';
   addEventListener('hashchange', () => navigate(currentPath()));
-  addEventListener('popstate', () => navigate(currentPath()));
+  addEventListener('popstate', () => navigate(currentPath())); // twd.visit('#/route') uses pushState + popstate
 
   const visibleProjects = computed(() =>
     state.projects.filter((p) => p.name.toLowerCase().includes(state.search.trim().toLowerCase())));
@@ -261,7 +247,7 @@
     navigate('/login');
   }
 
-  // Length rules are checked in the action, with the message shown in the page.
+  // Length rules are checked here: browsers don't check minlength on text typed by a scenario.
   function toReview() {
     if (state.draft.name.trim().length < 3) { state.draftError = 'Use at least 3 characters.'; return; }
     state.draftError = '';
@@ -284,28 +270,119 @@
     navigate('/projects');
   }
 
+  // v-icon="'name'" draws a Lucide icon (the names on lucide.dev, kebab-case) inside the element, sized by
+  // it (size-4, size-5) and in its text color. Decorative: the control's text or aria-label names it.
+  const drawIcon = (el, { value }) => {
+    const node = window.lucide?.icons[String(value).replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())];
+    el.replaceChildren(...(node ? [lucide.createElement(node, { width: '100%', height: '100%', 'aria-hidden': 'true' })] : []));
+  };
+
   createApp({
     setup: () => ({
-      ...toRefs(state), route, SCREENS, deleteDialog, visibleProjects, currentProject,
+      ...toRefs(state), route, deleteDialog, visibleProjects, currentProject,
       navigate, login, logout, toReview, createProject, deleteProject,
     }),
-  }).mount('#prototype');
+  }).directive('icon', { mounted: drawIcon, updated: drawIcon }).mount('#prototype');
   navigate(currentPath());
 
+  // Scenarios await this in beforeEach so every scenario starts from the same state. It unmounts the
+  // current screen before mounting the first one again: v-if keeps a screen (and whatever was typed in
+  // its inputs) if the route doesn't change.
+  async function resetApp() {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    Object.assign(state, initialState());
+    route.name = '';
+    await nextTick();
+    history.replaceState(null, '', '#/login');
+    navigate('/login');
+    await nextTick();
+  }
 </script>
 
-<!--
-  ACCEPTANCE CRITERIA (agreed in the thread). Each one is a behaviour development
-  turns into a test: where a flow lands, the message that shows up, the state of a
-  control. Not the prototype's copy or fake data.
-  - Logs in, sees their projects and logs out.
-  - With wrong credentials, an error shows and they stay on Log in.
-  - Creates a project in two steps: Continue is disabled until there is a name,
-    a name under 3 characters shows an error, and the review creates it and
-    shows it in the list with a confirmation.
-  - Searching filters the list and says how many match.
-  - Deletes a project only after confirming in a dialog, then sees a confirmation.
-  - A visitor without a session who opens a project is sent to Log in.
--->
+<script src="https://cdn.jsdelivr.net/npm/twd-js@1.16.1/dist/twd.global.js"></script>
+<script>
+  sessionStorage.setItem('twd-pace', sessionStorage.getItem('twd-pace') || '600');
+  const { initTWD, describe, it, beforeEach, twd, userEvent, screenDom, screenDomGlobal, within, expect } = window.TWD;
+</script>
+
+<!-- TWD scenarios -->
+<script id="scenarios">
+  async function logIn(user) {
+    await user.type(await screenDom.findByLabelText('Email'), 'ana@example.com');
+    await user.type(await screenDom.findByLabelText('Password'), 'password123');
+    await user.click(await screenDom.findByRole('button', { name: 'Log in' }));
+    await screenDom.findByRole('heading', { name: 'Your projects' });
+  }
+
+  // Each scenario walks a flow and checks where it leads: screens, messages, control states. At most one
+  // exact value, when it is what the feature is about (the count after a search).
+  function scenarios() {
+    describe('Projects', () => {
+      beforeEach(() => resetApp());
+
+      it('logs in, sees their projects and logs out', async () => {
+        const user = userEvent.setup();
+        await logIn(user);
+        twd.should(await screenDom.findByRole('link', { name: 'Website redesign' }), 'be.visible');
+        twd.should(await screenDom.findByRole('link', { name: 'Mobile app' }), 'be.visible');
+        const nav = await screenDomGlobal.findByRole('navigation', { name: 'Main' });
+        await user.click(await within(nav).findByRole('button', { name: 'Log out' }));
+        twd.should(await screenDom.findByRole('heading', { name: 'Log in' }), 'be.visible');
+      });
+
+      it('shows an error with wrong credentials', async () => {
+        const user = userEvent.setup();
+        await user.type(await screenDom.findByLabelText('Email'), 'ana@example.com');
+        await user.type(await screenDom.findByLabelText('Password'), 'nope');
+        await user.click(await screenDom.findByRole('button', { name: 'Log in' }));
+        twd.should(await screenDom.findByRole('alert'), 'be.visible');
+        expect(screenDom.queryByRole('heading', { name: 'Your projects' })).to.equal(null);
+      });
+
+      it('creates a project in two steps', async () => {
+        const user = userEvent.setup();
+        await logIn(user);
+        await user.click(await screenDom.findByRole('link', { name: 'New project' }));
+        twd.should(await screenDom.findByRole('button', { name: 'Continue' }), 'be.disabled');
+        await user.type(await screenDom.findByLabelText('Project name'), 'AB');
+        await user.click(await screenDom.findByRole('button', { name: 'Continue' }));
+        twd.should(await screenDom.findByRole('alert'), 'be.visible');
+        await user.type(await screenDom.findByLabelText('Project name'), 'C billing');
+        await user.click(await screenDom.findByRole('button', { name: 'Continue' }));
+        await screenDom.findByRole('heading', { name: 'Review' });
+        await user.click(await screenDom.findByRole('button', { name: 'Create project' }));
+        twd.should(await screenDom.findByRole('status'), 'be.visible');
+        twd.should(await screenDom.findByRole('link', { name: 'ABC billing' }), 'be.visible');
+      });
+
+      it('finds a project and deletes it after confirming', async () => {
+        const user = userEvent.setup();
+        await logIn(user);
+        await user.type(await screenDom.findByLabelText('Search projects'), 'mob');
+        twd.should(await screenDom.findByText('Showing 1 of 2 projects'), 'be.visible');
+        expect(screenDom.queryByRole('link', { name: 'Website redesign' })).to.equal(null);
+        await user.click(await screenDom.findByRole('link', { name: 'Mobile app' }));
+        await screenDom.findByRole('heading', { name: 'Mobile app' });
+        await user.click(await screenDom.findByRole('button', { name: 'Delete project' }));
+        const dialog = await screenDomGlobal.findByRole('dialog', { name: 'Delete project?' });
+        await user.click(await within(dialog).findByRole('button', { name: 'Yes, delete project' }));
+        twd.should(await screenDom.findByRole('status'), 'be.visible');
+        expect(screenDom.queryByRole('link', { name: 'Mobile app' })).to.equal(null);
+      });
+
+      it('sends visitors without a session to log in', async () => {
+        await twd.visit('#/projects/p1');
+        twd.should(await screenDom.findByRole('heading', { name: 'Log in' }), 'be.visible');
+      });
+    });
+  }
+</script>
+
+<script>
+  initTWD(
+    { scenarios: async () => scenarios() },
+    { open: false, position: 'right', serviceWorker: false, search: true, pace: true },
+  );
+</script>
 </body>
 </html>
