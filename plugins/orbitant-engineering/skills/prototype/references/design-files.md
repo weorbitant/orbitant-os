@@ -1,13 +1,5 @@
 # The design files a product keeps
 
-<!--
-  From TWD Design (BRIKEV/twd-design 0.6.0 and 0.7.0, December 2026): with only a
-  guide, each prototype rebuilt the shell and the sign-in from a description and
-  filled every gap with the neutral template (an email and password sign-in in a
-  product that signs in with Slack, a top bar in an app with a sidebar). With a
-  base, those parts were already right and only what was asked was designed.
--->
-
 Prototypes are only as close to a product as what they know about it. That lives in two files in the product's repository, in `design/`, on its default branch, and they are its design team's to own:
 
 | File | What it is | Without it |
@@ -70,7 +62,7 @@ HTML prototype. It must look like the real app and be wired exactly like the ref
    state, route, createApp with the v-icon directive, mounted on #prototype), the hash router (ROUTES,
    matchRoute, navigate, currentPath, the listeners), resetApp, and the TWD block (pace, the initTWD
    options, <script id="scenarios"> with function scenarios() and beforeEach(() => resetApp())).
-   https://raw.githubusercontent.com/weorbitant/orbitant-os/main/plugins/orbitant-engineering/skills/prototype/references/template.html
+   https://raw.githubusercontent.com/weorbitant/orbitant-os/orbitant-engineering-v0.4.0/plugins/orbitant-engineering/skills/prototype/references/template.html
 
 2. Replace everything else with this app, reading the code, not your assumptions (design/DESIGN.md, the
    styles and tokens, the layout shell, the shared UI components, the router, the sign-in page):

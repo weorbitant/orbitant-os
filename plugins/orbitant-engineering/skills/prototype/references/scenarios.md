@@ -1,13 +1,6 @@
 # TWD scenarios
 
-<!--
-  Measured in TWD Design's evals (BRIKEV/twd-design, 0.4.0 to 0.7.0): planning the
-  scenarios and a page contract before the page took the first check from about 30%
-  to 8 of 18 green, and 17 of 18 first-check failures were the page not showing
-  exactly what a scenario queried. Every rule below comes from a failure seen there.
--->
-
-The scenarios are the prototype's acceptance criteria, written as [TWD](https://twd.dev) tests that run in the page (TWD's sidebar, on the right) and in a headless browser before a version is shared. They are what development ports to its own tests, so they check behaviour, query the way Testing Library queries a real app, and never depend on the prototype's copy or fake data.
+The scenarios are the prototype's acceptance criteria, written as [TWD](https://twd.dev) tests that run in the page, from TWD's sidebar on the right, and, where the scenarios run before a version is shared, in a headless browser too. They are what development ports to its own tests, so they check behaviour, query the way Testing Library queries a real app, and never depend on the prototype's copy or fake data.
 
 ## Plan first: the scenarios and the page contract
 

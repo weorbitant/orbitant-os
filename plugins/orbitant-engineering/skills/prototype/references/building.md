@@ -1,12 +1,5 @@
 # Building the prototype file
 
-<!--
-  Rules measured building prototypes in a Slack bot (TWD Design, BRIKEV/twd-design,
-  November and December 2026, versions 0.4.0 to 0.7.0): the stack, the traps that broke
-  screens or scenarios, how a prototype comes to look like the product, and what a
-  sandboxed chat preview blocks. The scenarios' own rules are in scenarios.md.
--->
-
 ## Where the file starts
 
 - **The product's base**, when its repository has `design/base.html`: a working copy of the app in one file (its shell, sign-in, tokens and components), wired exactly like the template. It is the starting file: keep its shell, sign-in, `@theme` and components as they are and build the screens asked for inside it, with its components. Its screens and scenarios are examples: keep the ones the prototype needs. What it is and how a design team makes one: `design-files.md`.
