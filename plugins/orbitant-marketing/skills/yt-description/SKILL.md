@@ -12,7 +12,7 @@ description: |
   me upload this session". Also trigger when given a transcript and asked to prepare
   anything for a video upload.
 license: MIT
-version: "1.4.2"
+version: "1.5.0"
 metadata:
   author: orbitant
   tags: marketing, youtube, seo, video, content, ks-sessions, asteroids, title, description, bilingual, keywords
@@ -41,17 +41,21 @@ The description is **descriptive**: it reports what the video shows, with no fir
 
 ## Step 0: What you need to write well
 
-Work with the material you are given. Never stop to ask for something missing: write the best output possible with what you have and flag the gaps in the notes after it.
+Work with the material you are given. Never stop to ask for something missing: write the best output possible with what you have and flag the gaps in the notes after it. The one case that stops the work is a private session (below).
 
 **Required:**
 - The session transcript (.vtt or plain text).
+- The speaker's role. It is always part of the speaker intro (see Step 4): use the one the material gives and find it when the material does not give it.
 
 **Optional (use them if you have them; if not, write anyway):**
 - The speaker's full name, or names if there are several. Use them exactly as given; they are the reference to correct the transcript. Without a name, see "Speaker not named in the input" in Step 4.
-- The speaker's job title and company. If not given, use the name only.
+- The speaker's company, when it is not Orbitant.
 - The last 5–10 published YouTube titles and descriptions: do not repeat their title formula or hook type (see Steps 2 and 4).
 - The thumbnail title, the session title or description from the planner, the Slack thread about the session: they usually have names of people, companies and tools spelled correctly.
 - Verified URLs for the tools mentioned (see Step 5).
+- The sessions already published on Orbitant's YouTube channel: the ones this session mentions or builds on go in the resources (see Step 5).
+
+**A private session is never published.** If the material marks the session as private, do not write the description: say that the session is private and stop there.
 
 Names of people, companies and tools in the transcript are corrected as tone defines, with the material you were given as the reference.
 
@@ -104,7 +108,7 @@ The keyword must be early and the phrasing searchable. Any formula in the bank b
 
 | Formula | Example |
 |---|---|
-| Thesis / statement | `Diseña la UI antes de programarla, sin salir de Claude Code` |
+| Thesis / statement | `Diseña la UI con Claude Code antes de programar` |
 | Tools + outcome | `Superpowers, prototype y /design: ver la UI antes de programarla` |
 | Number | `3 herramientas para diseñar la UI con Claude Code` |
 | From A to B | `Del prompt a la pantalla: diseña la UI con Claude Code` |
@@ -154,14 +158,14 @@ An acronym that belongs to the primary keyword is written as people search it, w
 
 ### 2. Speaker intro
 
-One sentence with 🎙️. Say **what the speaker did or built and what it achieves**, not only what they talk about. The role follows tone: in English, in lower case in the Spanish version and capitalised in the English one.
+One sentence with 🎙️. Say **what the speaker did or built and what it achieves**, not only what they talk about. The role follows tone: in English, in lower case in the Spanish version and capitalised in the English one. It is always part of the intro: a speaker intro without the role is an error. If the role cannot be confirmed, never invent one: write the intro with the name and flag the missing role in the notes, as something to fix before publishing.
 
 > ✅ `🎙️ Kevin Martínez, software architect en Orbitant, explica cómo estructuró el trabajo de su equipo para integrar agentes de IA en el desarrollo de software sin perder el control del código, de los estándares técnicos ni de la calidad del resultado.`
 > ❌ `🎙️ Kevin Martínez, software architect en Orbitant, comparte su experiencia sobre IA y deuda técnica.`
 
-Multiple speakers (up to 3): one line each; mention the company once if shared. More than 3: name the two or three most prominent and add "junto a [N] ponentes más" / "and [N] more speakers". Use the job title and company given in the material; if none is given, use the name only. No superlatives.
+Multiple speakers (up to 3): one line each; mention the company once if shared. More than 3: name the two or three most prominent and add "junto a [N] ponentes más" / "and [N] more speakers". No superlatives.
 
-**Speaker not named in the input:** tone defines how to refer to them (one neutral phrase, never an invented name, role or company). Here, write the title without `— [Speaker]`, write the 🎙️ line with that phrase (`🎙️ La persona que da la charla comparte […]`), use the same phrase wherever the description refers to them, and flag in the notes that the name is missing.
+**Speaker not named in the input:** tone defines how to refer to them (one neutral phrase, never an invented name, role or company). Here, write the title without `— [Speaker]`, write the 🎙️ line with that phrase (`🎙️ La persona que presenta la sesión comparte […]`), use the same phrase wherever the description refers to them, and flag in the notes that the name is missing.
 
 ### 3. Overview (optional)
 
@@ -203,6 +207,7 @@ Open with: `🔗 Resources mentioned during the session:`
 
 **What qualifies:**
 - Specific repos, libraries or tools the viewer probably doesn't know and would want to try, including those mentioned by attendees in the Q&A.
+- **Other Orbitant sessions already published on the channel.** When the session mentions an earlier session, continues it or relies on something explained in it, link that video. Check the published sessions before writing the block. Only a published video qualifies: never a session that is private or not yet on the channel.
 - A URL only if it was given to you or verified, as tone requires. If you have no verified URL, write the name followed by `(enlace por confirmar)` and flag it in the notes; whoever publishes the video fills it in.
 
 **What does not qualify:**
@@ -214,6 +219,7 @@ Format: `[Name], [short description]: [URL]`, with multiple URLs joined with `&`
 
 > `TWD, a front-end testing tool that runs tests directly in the application's browser: https://twd.dev/ & https://github.com/BRIKEV/twd`
 > `tester-army/e2e, a library for generating AI-powered test scenarios based on use cases: https://github.com/tester-army/e2e`
+> `[Title of the earlier session], the Orbitant session where [Speaker] explains [topic]: [YouTube URL]`
 
 ---
 
@@ -236,7 +242,6 @@ Format: `[Name], [short description]: [URL]`, with multiple URLs joined with `&`
 
 - **Orbitant is named only as the speaker's company in the speaker intro and in the newsletter CTA.** The video is already on Orbitant's channel, so the description never says "En Orbitant + verb", in any position of the sentence, and never uses the trailing clause tone prefers for other channels. This is stricter than tone and overrides it here.
 - **Banned outright in YouTube copy:** elevar, puntero, tapiz, entramado and faro in the figurative uses tone describes. Tone lists them among the words that need a reason; here no reason allows them. "Puntero" as the programming term is still correct. This is stricter than tone and overrides it here.
-
 - **No repetition across blocks.** The keyword goes in the hook; it may reappear only where it is natural. Never repeat a phrase to "reinforce" SEO.
 - **Em dash (—):** forbidden as punctuation anywhere in the description, in both languages and in any form (single- or two-sided). Use a colon, comma, parentheses or full stop instead. It is allowed only as a fixed format element: the separator between title and speaker in titles (`[Title] — [Speaker]`) and the takeaway bullet marker. This is stricter than tone and overrides it for YouTube copy.
 - **English technical terms** with no consolidated Spanish equivalent (pull request, workflow, prompt, framework) stay in English. YouTube has no italics, so write them in plain text.
@@ -260,7 +265,8 @@ Run the final style pass defined in `../tone/SKILL.md` over the whole output, th
 - [ ] Names of people, company and tools corrected; unconfirmed ones marked `(¿…?)` and flagged
 - [ ] Each newsletter CTA links to its own language page
 - [ ] Spanish version first; separator line and `🇬🇧 ENGLISH` label before the English version; empty `TIMESTAMPS (EN/ES):` heading at the very end
-- [ ] Resources: only lesser-known tools; URLs only if verified, otherwise `(enlace por confirmar)`
+- [ ] Resources: only lesser-known tools and published Orbitant sessions the video mentions; URLs only if verified, otherwise `(enlace por confirmar)`
+- [ ] The speaker intro carries the speaker's role, or the notes flag that it is missing
 - [ ] Hashtags: the 3 most relevant first, no #Orbitant, bilingual where the term differs
 
 ---
@@ -314,7 +320,7 @@ ________________________________________________
 TIMESTAMPS (EN/ES):
 ```
 
-After the output, add at most a few one-line notes for anything that must be verified: a missing speaker name, uncertain name corrections, URLs marked `(enlace por confirmar)`. Do not explain your internal reasoning or decisions the user didn't ask about.
+After the output, add at most a few one-line notes for anything that must be verified: a missing speaker name or role, uncertain name corrections, URLs marked `(enlace por confirmar)`. Do not explain your internal reasoning or decisions the user didn't ask about.
 
 ---
 
