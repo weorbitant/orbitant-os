@@ -171,7 +171,7 @@ function buildMeta(plugins: ParsedPlugin[]): void {
   const brainProps: string[] = [];
   const dtsBrainProps: string[] = [];
 
-  // Vertical deps are pinned to EXACT versions, so at release time all three vertical packages
+  // Vertical deps are pinned to EXACT versions, so at release time every vertical package
   // must be published BEFORE the meta — otherwise `npm install @orbitant/brain` cannot resolve
   // them. Publish order: verticals first, meta last.
   for (const plugin of plugins) {

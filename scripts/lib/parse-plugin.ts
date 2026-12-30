@@ -69,7 +69,7 @@ function parseAgent(agentPath: string, relPath: string): ParsedAgent | null {
   return {
     name: str(data.name) || path.basename(agentPath, '.md'),
     description: str(data.description),
-    allowedTools: str(data['allowed-tools']) || undefined,
+    allowedTools: str(data['allowed-tools']) || str(data.tools) || undefined,
     content,
     frontmatter: data,
     relPath,
