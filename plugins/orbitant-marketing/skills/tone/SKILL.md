@@ -12,7 +12,7 @@ description: |
   YouTube descriptions), when checking if text "sounds like Orbitant", or when
   creating/editing marketing content, even if they don't explicitly mention tone
   or voice.
-version: "1.6.10"
+version: "1.6.11"
 license: MIT
 metadata:
   author: orbitant
@@ -525,6 +525,8 @@ An English term stays in English only when it is the one working engineers use a
 **In English, in italics where the channel renders them** (terms of art): *framework*, *pipeline*, *dashboard*, *pull request*, *commit*, *sprint*, *endpoint*, *timeout*, *mock*, *middleware*, *logger*, *hash*, *linter*, *trade-off*, *runway*, *clean code*, *contract testing*.
 
 A term missing from these lists follows the first paragraph: Spanish when engineers have a Spanish word for it, English in italics when they do not.
+
+The signer's author profile can allow more English terms of art than this glossary does, and states its limits. The hard bans in section 1.1 and the Spanish-looking adaptations in the table above ("customizar", "produccionar") stay as they are.
 
 **Calques to rewrite.**
 
