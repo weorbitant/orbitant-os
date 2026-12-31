@@ -45,7 +45,7 @@ Work with the material you are given. Never stop to ask for something missing: w
 
 **Required:**
 - The session transcript (.vtt or plain text).
-- The speaker's role. It is always part of the speaker intro (see Step 4): use the one the material gives and find it when the material does not give it.
+- The speaker's role. It is always part of the speaker intro (see Step 4): use the one the material gives, and when it gives none look for it in pieces already published where that person appears.
 
 **Optional (use them if you have them; if not, write anyway):**
 - The speaker's full name, or names if there are several. Use them exactly as given; they are the reference to correct the transcript. Without a name, see "Speaker not named in the input" in Step 4.
@@ -165,7 +165,7 @@ One sentence with 🎙️. Say **what the speaker did or built and what it achie
 
 Multiple speakers (up to 3): one line each; mention the company once if shared. More than 3: name the two or three most prominent and add "junto a [N] ponentes más" / "and [N] more speakers". No superlatives.
 
-**Speaker not named in the input:** tone defines how to refer to them (one neutral phrase, never an invented name, role or company). Here, write the title without `— [Speaker]`, write the 🎙️ line with that phrase (`🎙️ La persona que presenta la sesión comparte […]`), use the same phrase wherever the description refers to them, and flag in the notes that the name is missing.
+**Speaker not named in the input:** tone defines how to refer to them (one neutral phrase, never an invented name, role or company). Here, write the title without `— [Speaker]`, write the 🎙️ line with that phrase (`🎙️ La persona que da la charla comparte […]`), use the same phrase wherever the description refers to them, and flag in the notes that the name is missing.
 
 ### 3. Overview (optional)
 
@@ -219,7 +219,7 @@ Format: `[Name], [short description]: [URL]`, with multiple URLs joined with `&`
 
 > `TWD, a front-end testing tool that runs tests directly in the application's browser: https://twd.dev/ & https://github.com/BRIKEV/twd`
 > `tester-army/e2e, a library for generating AI-powered test scenarios based on use cases: https://github.com/tester-army/e2e`
-> `[Title of the earlier session], the Orbitant session where [Speaker] explains [topic]: [YouTube URL]`
+> `[Title of the earlier session], the session where [Speaker] explains [topic]: [YouTube URL]`
 
 ---
 
