@@ -7,7 +7,7 @@ description: |
   for the English market, never translated word for word. Use this skill only on articles
   that have completed the full editorial and review process.
 license: MIT
-version: "2.0.0"
+version: "2.1.0"
 metadata:
   author: orbitant
   tags: marketing, blog, editorial, seo, translation, writing
@@ -44,9 +44,11 @@ The review is always done on the Spanish original and never on the English versi
 - **Bold.** One phrase per paragraph, as in the original. Bold the English words that carry the same idea, within the length the blog creation skill sets.
 - **Code.** Code is never translated. Comments inside a code block are.
 - **Author callouts.** Every `[!NOTE FOR AUTHOR]` callout stays where it is, translated, so the place of each resource is still marked when the post is laid out. When the callout asks for a diagram, the English post uses the English version of that diagram.
+- **The newsletter CTA and the video of the session.** The marker of the CTA stays where the original has it, and so does the embedded video, with the sentence that introduces it translated.
+- **Pending links.** A callout for a link to a post not yet published stays where it is, translated like every other author callout, with the phrase it points to quoted as it reads in the English text.
 - **Anonymised clients and the representation of AI agents**, exactly as the original has them.
 
-If the original still carries a `[PENDIENTE …]` gap, it is not a validated article: stop and say so.
+If the original still carries a `[PENDIENTE …]` gap, it is not a validated article: stop and say so. A pending link is a different thing and does not stop the translation.
 
 ---
 
@@ -54,7 +56,7 @@ If the original still carries a `[PENDIENTE …]` gap, it is not a validated art
 
 ### Language and style
 
-Write natural English, as the English section of tone defines it. Translate the meaning and the intent of each sentence, never its word order. Run the English banned list and the patterns over the result: a Spanish sentence that passed tone can turn into a banned English construction when translated literally.
+Write natural English, as the English section of tone defines it, and always in British English: spelling ("optimise", "colour", "programme"), vocabulary and forms such as "per cent". Translate the meaning and the intent of each sentence, never its word order. Run the English banned list and the patterns over the result: a Spanish sentence that passed tone can turn into a banned English construction when translated literally.
 
 ### Typography
 
@@ -105,6 +107,7 @@ Do not translate the Spanish keyword word for word. Choose an English keyword th
 - Has meaningful search volume in English-speaking markets (UK, US, Norway, Belgium)
 - Is a natural phrase that English speakers would actually type into Google
 - Is long-tail, consistent with Orbitant's SEO strategy
+- Is spelled in British English, like the rest of the text, even when the American spelling has more searches: Orbitant's market is the European one
 
 State which keyword was chosen and why, in one line, in the handoff note, and name the candidates that were discarded. The choice is made without search-volume data, so say so plainly.
 
@@ -116,12 +119,13 @@ Place the English keyword exactly where the blog creation skill places the Spani
 
 Run the final style pass of tone over the whole English text, with its English section. If the signer has a tone file, run its check for the English version too. Then check what belongs to this skill:
 
-- every paragraph, heading, list, table, code block, pull quote and callout of the original is present, in the same order;
+- every paragraph, heading, list, table, code block, pull quote, callout, CTA marker, embedded video and FAQ of the original is present, in the same order;
 - nothing was added and nothing was dropped;
 - the English keyword is in every placement the blog creation skill requires;
 - SEO Title, Slug and Meta description open as required and stay within their lengths: count the characters;
 - every internal link leads to the English version of the post;
 - no Spanish typography is left: angle quotes, decimal commas, italics on English terms;
+- the spelling is British throughout;
 - no horizontal rule and no alt text anywhere.
 
 ---
@@ -131,13 +135,15 @@ Run the final style pass of tone over the whole English text, with its English s
 Deliver the translated article in Markdown, structured as follows:
 
 ```markdown
-# [H1: creative title; the English keyword is recommended, not required]
+# [H1: creative title; preferably without the English keyword]
 
 [Introduction, first paragraph: the hook, translated]
 
 [Introduction, second paragraph]
 
 ## [H2]
+...
+[CTA newsletter]
 ...
 
 ## [H2: contains the English keyword]
@@ -147,6 +153,8 @@ Deliver the translated article in Markdown, structured as follows:
 ...
 
 [Closing]
+
+[Video of the session, with its lead-in sentence: here only when the original has it here]
 
 ### Frequently asked questions *(only if the original has them)*
 ...
