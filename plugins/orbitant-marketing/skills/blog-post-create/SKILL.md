@@ -269,7 +269,7 @@ A long run of paragraphs is hard to read on a screen. Reading-relief elements br
 
 - **Every H2 section carries at least one.**
 - **They alternate with prose.** Two relief elements never sit back to back: at least one paragraph separates them.
-- **Vary them, inside the post and from one post to the next.** Choose each element for what the content is: a sequence asks for a numbered list, a comparison for a table, parallel options for bullets, a mechanism for code or a diagram. Use at least three different kinds of element in a post, and never the same combination in every section. Before drafting, look at the relief elements of the two or three most recently published posts and avoid repeating their set and their order.
+- **Vary them, inside the post and from one post to the next.** Choose each element for what the content is: a sequence asks for a numbered list, a comparison for a table, parallel options for bullets, a mechanism for code or a diagram. Use at least three different kinds of element in a post, and never the same combination in every section. The newsletter CTA, the FAQs and a video placed at the end of the post do not count towards those three. Before drafting, look at the relief elements of the two or three most recently published posts and avoid repeating their set and their order.
 - **At most one visual resource per H2**: a video, a diagram, a screenshot or an image.
 - **The newsletter CTA is always there.** Every post carries the CTA to subscribe to the Orbitant newsletter, with no exception. When a campaign has a CTA of its own (a lead magnet, for instance), that one takes its place. By default it goes inside the first H2, between two paragraphs, marked on its own line as `[CTA newsletter]`. It counts as the relief element of that section.
 - **The video of the session is always embedded.** When the post comes from a session published on Orbitant's YouTube channel, its video goes in the post. Place it in the body, at the point where it is most relevant, as the relief element of that section. When the sections already have their elements, place it at the end of the post, after the closing and before the FAQs, introduced there by a sentence or a short paragraph of its own.
@@ -318,7 +318,7 @@ End with **next steps or a forward-looking statement**: what the reader can do n
 
 ### 6. Technical resource suggestions
 
-Technical resources are a priority. When the post describes a process, a configuration or a result, consider whether code or a visual would explain it better than prose, and flag it with a callout placed right after the paragraph it refers to. Suggest one only where it adds clarity: **two or three callouts per post at most**, for the resources that matter most, and never one per section.
+Technical resources are a priority. When the post describes a process, a configuration or a result, consider whether code or a visual would explain it better than prose, and flag it with a callout placed right after the paragraph it refers to. Suggest one only where it adds clarity: **two or three callouts per post at most**, for the resources that matter most, and never one per section. A callout for a pending link (see **Links**) does not count towards that ceiling.
 
 **Text first, as tone defines.** A screenshot, a video or a diagram accompanies the text and never replaces it. A sequential process is written as a numbered list; a diagram of it is an optional extra.
 
@@ -344,7 +344,7 @@ Technical resources are a priority. When the post describes a process, a configu
 > [!NOTE FOR AUTHOR]
 > Qué falta: [the specific resource and what it must show]
 > Por qué: [what it makes clearer for the reader at this point]
-> Tipo: código | tabla | captura | vídeo | diagrama
+> Tipo: código | tabla | captura | vídeo | diagrama | enlace interno pendiente
 > Prompt para Claude Design: [only when the type is a diagram]
 ```
 
@@ -397,10 +397,13 @@ FAQs are a resource to use with judgement: three or four questions after the clo
 - **Language of links**: the post is written in Spanish, so every link goes to the Spanish version of the content when it exists, as tone defines, even if the English one surfaces first in a search. Never add a language tag after a link ("(en inglés)").
 - **Verify internal Orbitant links against the authoritative source**: the "Content Progress" Notion database, queried via SQL with `notion-query-data-sources`, not generic `notion-search`, which only surfaces internal project docs and misses published post URLs. **Filter the query by `Platform: Blog` and `Status: Done`**: only published blog posts are valid link targets; anything still in progress or belonging to another platform must never be linked.
 - **Never leave a `[!NOTE FOR AUTHOR]` placeholder asking the author to find a URL, and never guess or approximate one, when the database can verify it directly.**
-- **Unpublished-but-relevant match**: if the same query surfaces a Content Progress entry that's a good topical match for an internal link but is not yet `Status: Done` (still in progress, not published), do not link it. Leave the link prepared in the body instead, so the author only has to add the URL once that post goes live: read the draft of that post to choose the sentence where its link belongs (never a paragraph that already has a link), put the anchor text in square brackets and follow it with a note in parentheses that names the post. No URL, real or invented. Example:
+- **Unpublished-but-relevant match**: if the same query surfaces a Content Progress entry that's a good topical match for an internal link but is not yet `Status: Done` (still in progress, not published), do not link it, and leave the text of the post clean, with no mark in it. Read the draft of that post to choose the phrase where its link belongs (never in a paragraph that already has a link) and leave a `[!NOTE FOR AUTHOR]` callout right after that paragraph, with the exact phrase and the post it will link to, so the author adds the link once that post goes live. List every pending link again in the handoff note. Example:
 
   ```markdown
-  [cuando medimos lo que cuesta cada cambio] (enlace pendiente: «[post title]», sin publicar)
+  > [!NOTE FOR AUTHOR]
+  > Qué falta: enlace interno a «[post title]», todavía sin publicar, sobre la frase «cuando medimos lo que cuesta cada cambio».
+  > Por qué: trata un tema relacionado con esta sección.
+  > Tipo: enlace interno pendiente
   ```
 
 #### Anchor text
