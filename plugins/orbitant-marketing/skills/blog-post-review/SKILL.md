@@ -121,7 +121,7 @@ Run the whole article through `../tone/SKILL.md`: banned words and phrases, patt
 
 - **Keyword**: present, exact and natural in every placement the blog creation skill requires. Flag keyword stuffing. Check that the keyword itself is one the blog creation skill allows. The H1 is the creative title: never report the absence of the keyword there as an error.
 - **Metadata**: each field exists, opens as required and stays within its length. Count the characters and report the count.
-- **Internal links**: how many there are, and that each one leads to a published post. Verify them in Content Progress as the blog creation skill describes. Judge each one by how closely the linked post relates to what the section says: flag a link whose only tie is the author, and propose a more relevant published post when there is one.
+- **Internal links**: how many there are, and that each one leads to a published post. Verify them in Content Progress as the blog creation skill describes. Judge each one by how closely the linked post relates to what the section says: flag a link whose only tie is the author, and propose a more relevant published post when there is one. A pending link (a callout for a post not yet published) counts as an internal link while the article is a draft: report it as pending, to be resolved before publishing, and never as an error.
 - **Series posts**: links to previous instalments, and planned links to upcoming instalments, which count as internal links. Flag a link to the first instalment when another one deals with the point the sentence makes. Judge the planned anchor texts too: a descriptive phrase is good for SEO and "el siguiente post" is an error.
 - **External links**: authoritative sources and no competitors.
 - **Anchor text**: the natural phrase in which the topic appears, with the words that name it. Flag a bare reference to another post used as an anchor, code inside an anchor and two anchors built on the same construction.
@@ -172,6 +172,8 @@ A table with one row per element:
 | Enlaces externos | ✓ / ✗ | [how many] | |
 | Texto ancla | ✓ / ✗ | | |
 | Clasificación | ✓ / ✗ | | |
+
+The H1 row is ✗ when the title repeats the wording of the first H2 or is not a creative title. The absence of the keyword there is never ✗.
 
 ### 5. Sugerencias accionables
 
