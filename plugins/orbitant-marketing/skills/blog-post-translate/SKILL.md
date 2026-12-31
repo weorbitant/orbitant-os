@@ -45,7 +45,7 @@ The review is always done on the Spanish original and never on the English versi
 - **Code.** Code is never translated. Comments inside a code block are.
 - **Author callouts.** Every `[!NOTE FOR AUTHOR]` callout stays where it is, translated, so the place of each resource is still marked when the post is laid out. When the callout asks for a diagram, the English post uses the English version of that diagram.
 - **The newsletter CTA and the video of the session.** The marker of the CTA stays where the original has it, and so does the embedded video, with the sentence that introduces it translated.
-- **Pending links.** An anchor left in square brackets with its note in parentheses stays as it is, with the anchor and the note translated.
+- **Pending links.** A callout for a link to a post not yet published stays where it is, translated like every other author callout, with the phrase it points to quoted as it reads in the English text.
 - **Anonymised clients and the representation of AI agents**, exactly as the original has them.
 
 If the original still carries a `[PENDIENTE …]` gap, it is not a validated article: stop and say so. A pending link is a different thing and does not stop the translation.
