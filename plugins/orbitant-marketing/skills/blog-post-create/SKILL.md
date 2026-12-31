@@ -397,13 +397,19 @@ FAQs are a resource to use with judgement: three or four questions after the clo
 - **Language of links**: the post is written in Spanish, so every link goes to the Spanish version of the content when it exists, as tone defines, even if the English one surfaces first in a search. Never add a language tag after a link ("(en inglés)").
 - **Verify internal Orbitant links against the authoritative source**: the "Content Progress" Notion database, queried via SQL with `notion-query-data-sources`, not generic `notion-search`, which only surfaces internal project docs and misses published post URLs. **Filter the query by `Platform: Blog` and `Status: Done`**: only published blog posts are valid link targets; anything still in progress or belonging to another platform must never be linked.
 - **Never leave a `[!NOTE FOR AUTHOR]` placeholder asking the author to find a URL, and never guess or approximate one, when the database can verify it directly.**
-- **Unpublished-but-relevant match**: if the same query surfaces a Content Progress entry that's a good topical match for an internal link but is not yet `Status: Done` (still in progress, not published), do not link it, and leave the text of the post clean, with no mark in it. Read the draft of that post to choose the phrase where its link belongs (never in a paragraph that already has a link) and leave a `[!NOTE FOR AUTHOR]` callout right after that paragraph, with the exact phrase and the post it will link to, so the author adds the link once that post goes live. List every pending link again in the handoff note. Example:
+- **Unpublished-but-relevant match**: if the same query surfaces a Content Progress entry that's a good topical match for an internal link but is not yet `Status: Done` (still in progress, not published), do not link it, and leave the text of the post clean, with no mark in it. Read the draft of that post to choose the phrase where its link belongs (never in a paragraph that already has a link) and leave a `[!NOTE FOR AUTHOR]` callout right after that paragraph, with the exact phrase and the post it will link to, so the author adds the link once that post goes live. **Leave a note in the Content Progress entry of that unpublished post as well**, as a comment on the entry, so that whoever publishes it knows a link is waiting: the note names the post that has to link to it (its title, its publication date as Content Progress gives it and its tentative slug) and quotes the phrase the link goes on. Add the note without editing or removing anything already in the entry. Leave one note per pending link, and check first that the entry does not already carry one for the same post. If the note cannot be left, say so in the handoff note. List every pending link again in the handoff note. Example of the callout:
 
   ```markdown
   > [!NOTE FOR AUTHOR]
   > Qué falta: enlace interno a «[post title]», todavía sin publicar, sobre la frase «cuando medimos lo que cuesta cada cambio».
   > Por qué: trata un tema relacionado con esta sección.
   > Tipo: enlace interno pendiente
+  ```
+
+  Example of the note left in the entry of the unpublished post:
+
+  ```markdown
+  Enlace interno pendiente: cuando este post se publique, hay que enlazarlo desde «[title of the post being written]» ([publication date], slug tentativo: [slug]), sobre la frase «cuando medimos lo que cuesta cada cambio».
   ```
 
 #### Anchor text
